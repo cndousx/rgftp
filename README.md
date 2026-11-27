@@ -45,12 +45,29 @@
 
 ```text
 src/
-├── main.rs       应用入口、窗口和主题初始化
-├── app.rs        GPUI 视图、对话框、拖拽与交互
-├── backend.rs    后台`Tokio` 线程、`russh/russh-sftp` 传输
-├── model.rs      连接、分组、配置和文件条目
-├── theme_anim.rs 浅色 / 深色主题切换动画（配色插值与圆形扩散）
-└── util.rs       路径、大小、时间等格式化工具
+├── main.rs              应用入口、窗口和主题初始化
+├── app/
+│   ├── mod.rs           应用状态、类型定义与渲染入口
+│   ├── session.rs       后端事件、连接与会话生命周期、通知
+│   ├── files.rs         本地 / 远程目录浏览、搜索与导航
+│   ├── transfer.rs      上传 / 下载队列与拖拽传输
+│   ├── sidebar.rs       侧边栏分组 / 连接的拖拽排序
+│   ├── dialogs.rs       对话框、表单、确认与文件操作
+│   ├── theme.rs         浅色 / 深色主题切换动画
+│   ├── render.rs        头部、侧边栏、主布局、文件面板与状态栏渲染
+│   ├── render_dialogs.rs 右键菜单与各类对话框渲染
+│   ├── widgets.rs       复用 UI 组件与拖拽预览
+│   └── tests.rs         交互与传输相关单元测试
+├── backend/
+│   ├── mod.rs           对外导出：事件、命令、决策与 SftpWorker
+│   ├── messages.rs      通信协议类型（事件 / 命令 / 决策 / 文件信息）
+│   ├── worker.rs        SftpWorker 命令循环与传输调度
+│   ├── client.rs        SSH 连接、认证与主机密钥确认
+│   └── fs.rs            SFTP 目录浏览、增删改与上传 / 下载
+├── model.rs             连接、分组、配置和文件条目
+├── theme_anim.rs        主题配色插值辅助
+├── taskbar.rs           Windows 任务栏进度与通知
+└── util.rs              路径、大小、时间等格式化工具
 ```
 
 ## 技术栈
