@@ -1,6 +1,8 @@
+use super::theme::ThemeChoice;
 use super::widgets::partition_download_conflicts;
 use super::{DragItem, FileDrag, QueuedDownload, Selection, Side, TransferRequest};
-use crate::model::FileEntry;
+use crate::model::{FileEntry, ThemePreference};
+use gpui_kit::assets::IconName;
 use std::collections::HashSet;
 
 fn entry(name: &str, is_dir: bool) -> FileEntry {
@@ -13,6 +15,40 @@ fn entry(name: &str, is_dir: bool) -> FileEntry {
         permissions: None,
         hidden: false,
     }
+}
+
+#[test]
+fn theme_button_cycles_through_light_dark_and_system() {
+    let light = ThemeChoice::from_preference(Some(ThemePreference::Light));
+    assert_eq!(light, ThemeChoice::Light);
+    assert_eq!(light.next(false), ThemeChoice::Dark);
+    assert_eq!(ThemeChoice::Dark.next(false), ThemeChoice::System);
+
+    // 离开“跟随系统”时切到与当前外观相反的一侧，因此点击后总能立刻看到变化。
+    assert_eq!(ThemeChoice::System.next(false), ThemeChoice::Dark);
+    assert_eq!(ThemeChoice::System.next(true), ThemeChoice::Light);
+
+    // 图标表示当前状态：浅色是太阳、深色是月亮、跟随系统是 SunMoon。
+    assert_eq!(ThemeChoice::Light.icon(), IconName::Sun);
+    assert_eq!(ThemeChoice::Dark.icon(), IconName::Moon);
+    assert_eq!(ThemeChoice::System.icon(), IconName::SunMoon);
+
+    // 跟随系统不保存手动选择，重新启动时继续跟随系统。
+    assert_eq!(ThemeChoice::System.preference(), None);
+    assert_eq!(
+        ThemeChoice::Light.preference(),
+        Some(ThemePreference::Light)
+    );
+    assert_eq!(ThemeChoice::Dark.preference(), Some(ThemePreference::Dark));
+    assert_eq!(ThemeChoice::from_preference(None), ThemeChoice::System);
+}
+
+#[test]
+fn theme_hint_names_the_next_state() {
+    assert_eq!(ThemeChoice::Light.hint(false), "切换到深色主题");
+    assert_eq!(ThemeChoice::Dark.hint(false), "切换到跟随系统主题");
+    assert_eq!(ThemeChoice::System.hint(false), "切换到深色主题");
+    assert_eq!(ThemeChoice::System.hint(true), "切换到浅色主题");
 }
 
 #[test]

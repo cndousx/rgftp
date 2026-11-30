@@ -1,3 +1,4 @@
+use super::theme::ThemeChoice;
 use super::widgets::{SidebarDragPreview, render_empty_pane, render_file_row, render_pane_error};
 use super::*;
 
@@ -9,6 +10,7 @@ impl RgFtpApp {
             || cx.theme().mode.is_dark(),
             |transition| transition.target.is_dark(),
         );
+        let theme = ThemeChoice::from_preference(self.settings.theme);
         let is_macos = cfg!(target_os = "macos");
         // `muted_foreground` 在深色标题栏上相当暗淡，会让细小的窗口控制字形难以辨认。
         // 在深色模式下将其调亮。
@@ -155,16 +157,12 @@ impl RgFtpApp {
                 Button::new("theme-toggle")
                     .ghost()
                     .small()
-                    .icon(if dark { IconName::Sun } else { IconName::Moon })
-                    .tooltip(if dark {
-                        "切换到浅色主题"
-                    } else {
-                        "切换到深色主题"
-                    })
+                    .icon(theme.icon())
+                    .tooltip(theme.hint(dark))
                     .on_click(
                         cx.listener(|this, event: &gpui_kit::ClickEvent, window, cx| {
                             let position = event.position();
-                            this.toggle_theme(
+                            this.cycle_theme(
                                 f32::from(position.x),
                                 f32::from(position.y),
                                 window,

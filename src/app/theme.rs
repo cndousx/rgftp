@@ -1,8 +1,84 @@
 use super::*;
 
+/// 主题按钮的三个状态，点击后按 浅色 → 深色 → 跟随系统 循环。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ThemeChoice {
+    Light,
+    Dark,
+    System,
+}
+
+impl ThemeChoice {
+    /// 已经保存的偏好对应的按钮状态；没有手动选择时就是在跟随系统。
+    pub(super) fn from_preference(preference: Option<ThemePreference>) -> Self {
+        match preference {
+            Some(ThemePreference::Light) => Self::Light,
+            Some(ThemePreference::Dark) => Self::Dark,
+            None => Self::System,
+        }
+    }
+
+    /// 下一次点击进入的状态。
+    ///
+    /// 离开“跟随系统”时总是切到与当前外观相反的一侧，这样每次点击都能立刻看到变化。
+    pub(super) fn next(self, dark_now: bool) -> Self {
+        match self {
+            Self::Light => Self::Dark,
+            Self::Dark => Self::System,
+            Self::System if dark_now => Self::Light,
+            Self::System => Self::Dark,
+        }
+    }
+
+    /// 按钮图标表示当前所处的状态，跟随系统使用 `SunMoon`。
+    pub(super) fn icon(self) -> IconName {
+        match self {
+            Self::Light => IconName::Sun,
+            Self::Dark => IconName::Moon,
+            Self::System => IconName::SunMoon,
+        }
+    }
+
+    /// 状态的名字，用于 toast 和按钮提示。
+    pub(super) fn label(self) -> &'static str {
+        match self {
+            Self::Light => "浅色",
+            Self::Dark => "深色",
+            Self::System => "跟随系统",
+        }
+    }
+
+    /// 下一次点击会切换到的目标，用于按钮提示。
+    pub(super) fn hint(self, dark_now: bool) -> &'static str {
+        match self.next(dark_now) {
+            Self::Light => "切换到浅色主题",
+            Self::Dark => "切换到深色主题",
+            Self::System => "切换到跟随系统主题",
+        }
+    }
+
+    /// 要写入设置的偏好；跟随系统时清空手动选择。
+    pub(super) fn preference(self) -> Option<ThemePreference> {
+        match self {
+            Self::Light => Some(ThemePreference::Light),
+            Self::Dark => Some(ThemePreference::Dark),
+            Self::System => None,
+        }
+    }
+
+    /// 该状态实际要显示的模式；跟随系统时取窗口当前的外观。
+    pub(super) fn mode(self, window: &Window) -> ThemeMode {
+        match self {
+            Self::Light => ThemeMode::Light,
+            Self::Dark => ThemeMode::Dark,
+            Self::System => ThemeMode::from(window.appearance()),
+        }
+    }
+}
+
 impl RgFtpApp {
-    /// 切换到相反的主题，新调色板从被点击的位置向外扩展。
-    pub(super) fn toggle_theme(
+    /// 按 浅色 → 深色 → 跟随系统 循环，新调色板从被点击的位置向外扩展。
+    pub(super) fn cycle_theme(
         &mut self,
         origin_x: f32,
         origin_y: f32,
@@ -14,17 +90,19 @@ impl RgFtpApp {
             return;
         }
 
-        let target = if cx.theme().mode.is_dark() {
-            ThemeMode::Light
-        } else {
-            ThemeMode::Dark
-        };
-        self.settings.theme = Some(if target.is_dark() {
-            ThemePreference::Dark
-        } else {
-            ThemePreference::Light
-        });
+        let current = ThemeChoice::from_preference(self.settings.theme);
+        let next = current.next(cx.theme().mode.is_dark());
+        let target = next.mode(window);
+
+        self.settings.theme = next.preference();
         self.settings.save();
+
+        // 三个状态里有两个可能看起来一样，因此在右上角说明现在处于哪个主题。
+        self.push_toast(
+            ToastKind::Success,
+            format!("主题：已切换到{}主题", next.label()),
+            cx,
+        );
 
         if cx.reduce_motion() {
             Theme::change(target, Some(window), cx);
@@ -49,6 +127,19 @@ impl RgFtpApp {
             started: Instant::now(),
         });
         self.advance_theme_transition(window, cx);
+    }
+
+    /// 跟随系统主题时，操作系统切换深色 / 浅色后立即同步。
+    ///
+    /// 手动选择了浅色或深色时保持不动，直到用户再次点击主题按钮。
+    pub(super) fn sync_system_theme(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // 正在淡入到某个主题时先不打断，等这一次切换结束。
+        if self.settings.theme.is_some() || self.theme_transition.is_some() {
+            return;
+        }
+
+        Theme::sync_system_appearance(Some(window), cx);
+        cx.notify();
     }
 
     /// 将调色板淡入推进一帧，并持续运行动画，直到到达目标主题。

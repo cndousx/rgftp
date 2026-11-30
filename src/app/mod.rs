@@ -533,6 +533,8 @@ pub struct RgFtpApp {
     /// 一次用户发起的远程导航正在等待后端列表结果，因此即使路径框拥有焦点，结果也必须更新它。
     pending_path_jump: bool,
     _search_subscriptions: Vec<Subscription>,
+    /// 跟随系统主题时监听操作系统的深色 / 浅色切换。
+    _appearance_subscription: Option<Subscription>,
     toasts: Vec<ToastItem>,
     next_toast_id: u64,
     pending_upload_overwrite: std::collections::VecDeque<QueuedUpload>,
@@ -627,6 +629,7 @@ impl RgFtpApp {
             remote_query: String::new(),
             pending_path_jump: false,
             _search_subscriptions: Vec::new(),
+            _appearance_subscription: None,
             toasts: Vec::new(),
             next_toast_id: 1,
             pending_upload_overwrite: std::collections::VecDeque::new(),
@@ -673,6 +676,11 @@ impl RgFtpApp {
         ];
 
         app.load_local_dir(local_path, cx);
+
+        app._appearance_subscription =
+            Some(cx.observe_window_appearance(window, |this, window, cx| {
+                this.sync_system_theme(window, cx);
+            }));
 
         // 只要有上传或下载正在进行，就保持窗口打开，以免用户关闭窗口时意外终止传输。
         let weak_app = cx.weak_entity();
