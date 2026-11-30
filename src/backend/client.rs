@@ -6,7 +6,7 @@ use russh_sftp::client::SftpSession;
 use std::sync::Arc;
 
 pub(crate) struct Client {
-    // Dropped before the SSH session so the SFTP channel shuts down first.
+    // 在 SSH 会话之前释放，以便 SFTP 通道先关闭。
     pub(crate) sftp: SftpSession,
     pub(crate) session: russh::client::Handle<ClientHandler>,
 }
@@ -17,8 +17,7 @@ pub(crate) struct ClientHandler {
     pub(crate) port: u16,
     pub(crate) events: Sender<BackendEvent>,
     pub(crate) request_id: u64,
-    /// Consumed by the single `check_server_key` call of the initial key
-    /// exchange, then resolved with the user's answer.
+    /// 在初始密钥交换的唯一一次 `check_server_key` 调用中使用，然后用用户的回答来解析。
     pub(crate) decision: Option<tokio::sync::oneshot::Receiver<HostKeyDecision>>,
 }
 
@@ -84,7 +83,7 @@ impl russh::client::Handler for ClientHandler {
     }
 }
 
-/// Adds an actionable hint to the low-level reason for a failed connection.
+/// 为连接失败的低层原因添加可操作的提示。
 pub(crate) fn describe_connect_error(error: &str) -> String {
     let lower = error.to_ascii_lowercase();
     let hint = if lower.contains("connection refused") || lower.contains("os error 10061") {
@@ -124,8 +123,7 @@ pub(crate) async fn connect_client(
     handler: ClientHandler,
 ) -> Result<Client, String> {
     let config = Arc::new(russh::client::Config {
-        // Detect half-open connections too: without keepalives a dropped
-        // network path can go unnoticed until the next SFTP request.
+        // 也要检测半开连接：没有 keepalive 时，断开的网络路径可能直到下一次 SFTP 请求才被发现。
         keepalive_interval: Some(std::time::Duration::from_secs(30)),
         keepalive_max: 3,
         ..Default::default()

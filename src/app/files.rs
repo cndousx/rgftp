@@ -113,8 +113,8 @@ impl RgFtpApp {
         }
     }
 
-    /// Resolves a path pasted into the remote path box. Directories open
-    /// directly; file paths open their parent directory and explain the jump.
+    /// 解析粘贴到远程路径框中的路径。
+    /// 目录会直接打开；文件路径会打开其父目录并说明这次跳转。
     pub(super) fn navigate_remote_path(&mut self, raw: String, cx: &mut Context<Self>) {
         let path = raw.trim().to_string();
         if path.is_empty() {
@@ -137,9 +137,8 @@ impl RgFtpApp {
         cx.notify();
     }
 
-    /// Mirrors the active session's path into the editable path box. While the
-    /// box has focus it is left alone unless `force` is set, so background
-    /// refreshes cannot overwrite a path the user is typing.
+    /// 将活动会话的路径同步到可编辑的路径框中。
+    /// 当框拥有焦点时，除非设置了 `force`，否则不会改动它，因此后台刷新不会覆盖用户正在输入的路径。
     pub(super) fn sync_remote_path_input(
         &mut self,
         force: bool,
@@ -172,8 +171,7 @@ impl RgFtpApp {
         session.pane.loading = true;
         session.pane.error = None;
         session.pane.selection.clear();
-        // Mouse navigation should refresh the path box immediately, even if
-        // the box still holds focus from an earlier edit.
+        // 鼠标导航应立即刷新路径框，即使该框因先前的编辑仍保留着焦点。
         self.pending_path_jump = true;
         self.worker.send(BackendCommand::List { session_id, path });
         cx.notify();
@@ -195,7 +193,7 @@ impl RgFtpApp {
         cx.notify();
     }
 
-    /// Applies the local search box to the current directory listing.
+    /// 将本地搜索框应用到当前目录列表。
     pub(super) fn set_local_query(&mut self, query: String, cx: &mut Context<Self>) {
         self.local_query = query;
         self.local.entries = Arc::new(filter_entries(
@@ -208,7 +206,7 @@ impl RgFtpApp {
         cx.notify();
     }
 
-    /// Applies the remote search box to every open session.
+    /// 将远程搜索框应用到所有打开的会话。
     pub(super) fn set_remote_query(&mut self, query: String, cx: &mut Context<Self>) {
         self.remote_query = query;
         let query = self.remote_query.clone();
@@ -225,8 +223,8 @@ impl RgFtpApp {
         cx.notify();
     }
 
-    /// Handles a row click. `shift` extends the selection from the anchor and
-    /// `toggle` (Ctrl / Cmd) adds or removes a single row.
+    /// 处理行点击。
+    /// `shift` 从锚点扩展选择，`toggle`（Ctrl / Cmd）则添加或移除单个行。
     pub(super) fn on_entry_click(
         &mut self,
         side: Side,

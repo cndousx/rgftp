@@ -43,9 +43,8 @@ impl SftpWorker {
                     let mut clients: HashMap<String, Arc<Client>> = HashMap::new();
                     let mut next_transfer_id = 1u64;
                     let mut next_host_key_request = 1u64;
-                    // Pending host-key prompts, keyed by request id. UI answers
-                    // arrive on their own channel because the command loop is
-                    // blocked inside `connect_client` while a key is checked.
+                    // 待处理的主机密钥提示，按请求 id 索引。
+                    // UI 的应答通过单独的通道到达，因为在检查密钥期间命令循环会阻塞在 `connect_client` 内部。
                     let pending_host_keys: Arc<
                         tokio::sync::Mutex<
                             HashMap<u64, tokio::sync::oneshot::Sender<HostKeyDecision>>,
@@ -65,10 +64,8 @@ impl SftpWorker {
                         });
                     }
 
-                    // Poll the SSH handles so a server-side disconnect is
-                    // noticed even while the command queue is idle. Ticks are
-                    // skipped while a command (e.g. a large transfer) is
-                    // running; the failed command reports the error instead.
+                    // 轮询 SSH 句柄，这样即使命令队列空闲也能发现服务器端断开。
+                    // 当命令（例如大型传输）正在执行时会跳过 tick；失败的命令会改为报告错误。
                     let mut health_check = tokio::time::interval(std::time::Duration::from_secs(2));
                     health_check.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
 
@@ -120,9 +117,7 @@ impl SftpWorker {
                                 };
 
                                 let result = connect_client(&profile, handler).await;
-                                // Neither branch needs the slot anymore: either
-                                // the key was answered, or the connection failed
-                                // before asking.
+                                // 无论哪种情况都不再需要该槽位：要么密钥已被回答，要么连接在询问前就失败了。
                                 pending_host_keys.lock().await.remove(&request_id);
 
                                 match result {
@@ -289,10 +284,8 @@ impl SftpWorker {
 
                                 worker_cancel.store(false, Ordering::SeqCst);
 
-                                // Transfers run on their own task so the command
-                                // loop keeps serving other sessions. Without this
-                                // a large upload to one server would block lists and
-                                // disconnects for every other server.
+                                // 传输在独立任务上运行，因此命令循环可以继续服务其他会话。
+                                // 否则，向一台服务器的大文件上传会阻塞所有其他服务器的列表和断开操作。
                                 let events = events.clone();
                                 let worker_cancel = Arc::clone(&worker_cancel);
                                 tokio::spawn(async move {
@@ -568,10 +561,9 @@ impl SftpWorker {
         let _ = self.tx.send(command);
     }
 
-    /// Answers a pending [`BackendEvent::HostKeyVerification`] prompt.
+    /// 回答待处理的 [`BackendEvent::HostKeyVerification`] 提示。
     ///
-    /// This uses its own channel because the worker is blocked waiting for the
-    /// decision while the command queue is paused.
+    /// 这里使用单独的通道，因为当命令队列暂停时，工作线程会阻塞等待该决定。
     pub fn respond_host_key(&self, request_id: u64, decision: HostKeyDecision) {
         let _ = self.host_key_tx.send(HostKeyReply {
             request_id,
@@ -579,10 +571,9 @@ impl SftpWorker {
         });
     }
 
-    /// Ask the active upload/download to stop at the next chunk boundary.
+    /// 请求当前上传/下载在下一个数据块边界停止。
     ///
-    /// This is deliberately separate from [`Self::send`]: the worker is busy
-    /// while transferring, so cancellation must not wait in the command queue.
+    /// 这里刻意与 [`Self::send`] 分开：工作线程在传输期间很忙，因此取消操作不能等待命令队列。
     pub fn cancel_current_transfer(&self) {
         self.cancel.store(true, Ordering::SeqCst);
     }

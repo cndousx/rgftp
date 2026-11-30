@@ -1,8 +1,7 @@
 use super::*;
 
 impl RgFtpApp {
-    /// Switches to the opposite theme, with the new palette expanding out of
-    /// the point that was clicked.
+    /// 切换到相反的主题，新调色板从被点击的位置向外扩展。
     pub(super) fn toggle_theme(
         &mut self,
         origin_x: f32,
@@ -10,8 +9,7 @@ impl RgFtpApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        // Ignore repeat clicks while a switch is playing: the palette sits
-        // halfway between the two themes and has no stable direction yet.
+        // 切换正在进行时忽略重复点击：此时调色板处于两个主题之间，还没有稳定的方向。
         if self.theme_transition.is_some() {
             return;
         }
@@ -53,8 +51,7 @@ impl RgFtpApp {
         self.advance_theme_transition(window, cx);
     }
 
-    /// Advances the palette fade by one frame and keeps the animation running
-    /// until the target theme is reached.
+    /// 将调色板淡入推进一帧，并持续运行动画，直到到达目标主题。
     pub(super) fn advance_theme_transition(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some((started, from, to, target)) = self.theme_transition.as_ref().map(|transition| {
             (
@@ -72,8 +69,7 @@ impl RgFtpApp {
 
         if t >= 1.0 {
             self.theme_transition = None;
-            // Reload the registered theme so tokens that carry gradients and
-            // the exact palette replace the interpolated colors.
+            // 重新加载已注册的主题，以便带渐变的 token 和精确的调色板替换插值后的颜色。
             Theme::change(target, None, cx);
             cx.notify();
         } else {
@@ -84,16 +80,14 @@ impl RgFtpApp {
         }
     }
 
-    /// The circular wash painted over the page while the palette fades.
+    /// 调色板淡入期间绘制在页面上的圆形光晕。
     pub(super) fn render_theme_reveal(&self) -> Option<AnyElement> {
         let transition = self.theme_transition.as_ref()?;
         let progress = theme_anim::progress(transition.started);
         let radius = transition.radius * theme_anim::ease(progress);
-        // Fade out while growing, so nothing pops when the circle reaches the
-        // last corner and the transition ends.
+        // 在扩大时淡出，这样当圆形到达最后一个角、过渡结束时不会突然跳变。
         let alpha = 0.5 * (1.0 - progress);
-        // Tinted with the palette being entered, so the wave is legible in both
-        // directions instead of blending into the background it sits on.
+        // 使用正在进入的调色板上色，使波纹在两个方向上都清晰可辨，而不会融入其下方的背景。
         let wash = transition.to.background.opacity(alpha);
 
         Some(
@@ -109,8 +103,8 @@ impl RgFtpApp {
         )
     }
 
-    /// Blend of the two modes, 0 for light and 1 for dark. Follows a running
-    /// switch, for the few colors that are not theme tokens.
+    /// 两种模式的混合程度，0 表示浅色，1 表示深色。
+    /// 会跟随正在进行的切换，用于少数不是主题 token 的颜色。
     pub(super) fn theme_darkness(&self, cx: &App) -> f32 {
         let current = if cx.theme().mode.is_dark() { 1.0 } else { 0.0 };
         match self.theme_transition.as_ref() {

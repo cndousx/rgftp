@@ -19,7 +19,7 @@ impl RgFtpApp {
         cx.notify();
     }
 
-    /// True when the current remote listing already contains `name`.
+    /// 当前远程列表中是否已包含 `name`。
     pub(super) fn remote_has_entry(&self, session_id: &str, name: &str) -> bool {
         self.sessions.get(session_id).is_some_and(|session| {
             session
@@ -30,7 +30,7 @@ impl RgFtpApp {
         })
     }
 
-    /// Adds a transfer to the queue, or starts it immediately when idle.
+    /// 将传输加入队列；空闲时立即开始。
     pub(super) fn enqueue_transfer(&mut self, request: TransferRequest, cx: &mut Context<Self>) {
         if self.transfer.is_some() {
             let direction = request.direction();
@@ -54,13 +54,12 @@ impl RgFtpApp {
         self.start_transfer(request, cx);
     }
 
-    /// Sends one transfer to the worker and shows it in the progress row.
+    /// 将一个传输发送给工作线程，并在进度行中显示它。
     pub(super) fn start_transfer(&mut self, request: TransferRequest, cx: &mut Context<Self>) {
         let direction = request.direction();
         let name = request.name().to_string();
         let session_id = request.session_id().to_string();
-        // The backend assigns the real transfer id with `TransferStarted`; the
-        // placeholder lets the progress row appear before that event arrives.
+        // 后端会通过 `TransferStarted` 分配真实的传输 id；占位符让进度行在该事件到达之前就能显示。
         self.transfer = Some(TransferView::new(session_id, 0, name.clone(), direction, 0));
         self.status = format!("{} {}", direction.label(), name).into();
         self.status_kind = StatusKind::Info;
@@ -96,7 +95,7 @@ impl RgFtpApp {
         cx.notify();
     }
 
-    /// Starts the next queued transfer once the active one finishes.
+    /// 当前活动传输完成后，开始下一个排队传输。
     pub(super) fn start_next_transfer(&mut self, cx: &mut Context<Self>) {
         if self
             .transfer
@@ -150,7 +149,7 @@ impl RgFtpApp {
         self.enqueue_transfer(download.into_request(), cx);
     }
 
-    /// Queues uploads that do not collide, then asks about each collision.
+    /// 先排队不会冲突的上传，然后逐个询问每个冲突。
     pub(super) fn enqueue_uploads(
         &mut self,
         session_id: String,

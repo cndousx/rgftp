@@ -5,7 +5,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 static ID_COUNTER: AtomicU64 = AtomicU64::new(1);
 
-/// A reasonably unique, sortable id without pulling in a UUID dependency.
+/// 生成一个足够唯一且可排序的 id，同时不引入 UUID 依赖。
 pub fn new_id(prefix: &str) -> String {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -44,7 +44,7 @@ pub struct ConnectionProfile {
     pub port: u16,
     pub username: String,
     pub auth: AuthMethod,
-    /// Empty means the login/home directory reported by the server.
+    /// 为空表示使用服务器报告的登录/主目录。
     #[serde(default)]
     pub remote_dir: String,
 }
@@ -69,7 +69,7 @@ pub struct Settings {
     pub connections: Vec<ConnectionProfile>,
     #[serde(default)]
     pub local_dir: Option<PathBuf>,
-    /// `None` means no manual choice has been saved, so the system theme is used.
+    /// `None` 表示尚未保存手动选择，因此使用系统主题。
     #[serde(default)]
     pub theme: Option<ThemePreference>,
 }
@@ -97,9 +97,8 @@ impl Settings {
         }
     }
 
-    /// Older versions allowed connections without a group. Every connection
-    /// must now belong to an existing group, so adopt orphans into the first
-    /// group (creating one when necessary). Returns whether anything changed.
+    /// 每个连接都必须属于一个已存在的分组，因此把游离连接归入第一个分组（必要时创建一个）。
+    /// 返回是否有内容被更改。
     fn normalize_groups(&mut self) -> bool {
         let mut changed = false;
         if self.groups.is_empty() && !self.connections.is_empty() {
@@ -144,9 +143,8 @@ impl Settings {
         self.groups.iter().find(|g| g.id == id)
     }
 
-    /// Picks the target side that actually changes the order. When the pointer
-    /// is on the side where the item already sits, use the other side so
-    /// dropping an item onto its neighbour still reorders the list.
+    /// 选择真正会改变顺序的目标侧。
+    /// 当指针位于条目当前所在的一侧时，改用另一侧，这样把条目拖到相邻项上仍然能重排列表。
     pub fn normalize_group_drop(&self, id: &str, target_id: &str, after: bool) -> bool {
         let Some(from) = self.groups.iter().position(|group| group.id == id) else {
             return after;
@@ -162,8 +160,7 @@ impl Settings {
         if no_op { !after } else { after }
     }
 
-    /// Same as [`Self::normalize_group_drop`], but compares positions inside
-    /// the connection's group, which is the order the sidebar displays.
+    /// 与 [`Self::normalize_group_drop`] 相同，但比较的是连接在其所属分组内的位置，也就是侧边栏显示的顺序。
     pub fn normalize_connection_drop(&self, id: &str, target_id: &str, after: bool) -> bool {
         let Some(source) = self.connection(id) else {
             return after;
@@ -200,7 +197,7 @@ impl Settings {
         if no_op { !after } else { after }
     }
 
-    /// Moves a saved group next to another group. Returns whether it was found.
+    /// 将已保存的分组移动到另一个分组旁边。返回是否找到目标。
     pub fn move_group(&mut self, id: &str, target_id: &str, after: bool) -> bool {
         if id == target_id {
             return false;
@@ -224,7 +221,7 @@ impl Settings {
         true
     }
 
-    /// Moves a connection next to another connection and adopts the target's group.
+    /// 将连接移动到另一个连接旁边，并采用目标连接所属的分组。
     pub fn move_connection(&mut self, id: &str, target_id: &str, after: bool) -> bool {
         if id == target_id {
             return false;
@@ -258,7 +255,7 @@ impl Settings {
         true
     }
 
-    /// Moves a connection to the end of an existing group.
+    /// 将连接移动到现有分组的末尾。
     pub fn move_connection_to_group(&mut self, id: &str, group_id: &str) -> bool {
         if !self.groups.iter().any(|group| group.id == group_id) {
             return false;
@@ -289,25 +286,24 @@ fn config_dir() -> PathBuf {
         .join("rgftp")
 }
 
-/// A server host key the user has explicitly trusted.
+/// 用户明确信任的服务器主机密钥。
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct KnownHost {
     pub host: String,
     pub port: u16,
-    /// Algorithm name, e.g. `ssh-ed25519`.
+    /// 算法名称，例如 `ssh-ed25519`。
     #[serde(default)]
     pub key_type: String,
-    /// OpenSSH-encoded public key, e.g. `ssh-ed25519 AAAA...`.
+    /// OpenSSH 编码的公钥，例如 `ssh-ed25519 AAAA...`。
     pub public_key: String,
-    /// Human readable fingerprint, e.g. `SHA256:...`.
+    /// 人类可读的指纹，例如 `SHA256:...`。
     #[serde(default)]
     pub fingerprint: String,
 }
 
-/// Host keys trusted by this application.
+/// 此应用信任的主机密钥。
 ///
-/// This is deliberately separate from `~/.ssh/known_hosts`: RGFTP keeps its
-/// own list so it never silently rewrites files managed by OpenSSH.
+/// 刻意与 `~/.ssh/known_hosts` 分开：RGFTP 保留自己的列表，因此绝不会悄悄改写 OpenSSH 管理的文件。
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct KnownHosts {
     #[serde(default)]
@@ -333,10 +329,9 @@ impl KnownHosts {
         }
     }
 
-    /// Looks up the key recorded for one host, port and key algorithm.
+    /// 查找为某个主机、端口和密钥算法记录的密钥。
     ///
-    /// Keys are tracked per algorithm because a server may legitimately offer
-    /// several host keys (for example Ed25519 and RSA).
+    /// 密钥按算法分别记录，因为服务器可能会合法地提供多个主机密钥（例如 Ed25519 和 RSA）。
     pub fn find(&self, host: &str, port: u16, key_type: &str) -> Option<&KnownHost> {
         self.hosts.iter().find(|entry| {
             entry.port == port
@@ -345,8 +340,7 @@ impl KnownHosts {
         })
     }
 
-    /// Adds or replaces the stored key for a host and algorithm, so a changed
-    /// key does not leave a stale entry behind.
+    /// 添加或替换某个主机和算法的已存密钥，这样密钥变更后不会留下陈旧条目。
     pub fn upsert(&mut self, entry: KnownHost) {
         let host = entry.host.trim().to_string();
         self.hosts.retain(|existing| {
@@ -364,19 +358,18 @@ pub fn known_hosts_path() -> PathBuf {
     config_dir().join("known_hosts.json")
 }
 
-/// One row in either file pane.
+/// 任一文件面板中的一行。
 #[derive(Clone, Debug)]
 pub struct FileEntry {
     pub name: String,
     pub path: String,
     pub is_dir: bool,
     pub size: u64,
-    /// Unix timestamp in seconds.
+    /// Unix 时间戳（秒）。
     pub modified: Option<i64>,
-    /// Unix permission bits when the file system exposes them.
+    /// 文件系统提供时的 Unix 权限位。
     pub permissions: Option<u32>,
-    /// Hidden files (dotfiles, or Windows hidden/system attribute) are kept in
-    /// `all_entries` but filtered out of the visible listing.
+    /// 隐藏文件（点文件，或 Windows 隐藏/系统属性）保留在`all_entries` 中，但从可见列表中过滤掉。
     pub hidden: bool,
 }
 
@@ -461,8 +454,7 @@ mod tests {
         assert!(settings.move_group("c", "b", true));
         assert_eq!(group_ids(&settings), ["a", "b", "c"]);
         assert!(!settings.move_group("a", "a", true));
-        // Dropping onto the adjacent side that is already occupied must still
-        // produce a move instead of doing nothing.
+        // 拖放到已经占用的相邻侧时，仍然必须产生移动，而不是什么都不做。
         assert!(!settings.normalize_group_drop("b", "a", true));
         assert!(settings.move_group("c", "b", true));
         assert_eq!(group_ids(&settings), ["a", "c", "b"]);
@@ -488,8 +480,7 @@ mod tests {
             ..Default::default()
         };
 
-        // The pointer may be on the lower half of the first row/header, which
-        // would normally mean "after the first item" and be a no-op.
+        // 指针可能位于第一行/表头的下半部分，这通常意味着“在第一个条目之后”，从而成为空操作。
         assert!(settings.move_group("b", "a", true));
         assert_eq!(group_ids(&settings), ["b", "a"]);
         assert!(settings.move_connection("2", "1", true));
@@ -592,8 +583,7 @@ mod tests {
             "ssh-ed25519 new"
         );
 
-        // A different algorithm is stored independently instead of replacing
-        // the Ed25519 entry.
+        // 不同的算法会单独存储，而不是替换 Ed25519 条目。
         known_hosts.upsert(KnownHost {
             host: "example.test".to_string(),
             port: 22,

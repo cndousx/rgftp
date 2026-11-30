@@ -1,5 +1,5 @@
-// Launching the release build without a console window.
-// Debug builds keep the console so logs and panics stay visible.
+// 发布构建启动时不显示控制台窗口。
+// 调试构建保留控制台，以便查看日志和 panic 信息。
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;

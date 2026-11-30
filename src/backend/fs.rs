@@ -46,9 +46,8 @@ pub(crate) async fn list_dir(
     Ok((canonical, entries))
 }
 
-/// Resolves a pasted path. A directory is listed as usual; a file path falls
-/// back to its parent directory, returning the file name so the UI can say
-/// where it jumped to.
+/// 解析粘贴的路径。
+/// 目录会照常列出；文件路径会回退到其父目录，并返回文件名，以便 UI 说明跳转到了哪里。
 pub(crate) async fn locate_remote(
     sftp: &SftpSession,
     path: &str,
@@ -56,9 +55,8 @@ pub(crate) async fn locate_remote(
     match list_dir(sftp, path).await {
         Ok((directory, entries)) => Ok((directory, entries, None)),
         Err(list_error) => {
-            // Listing failed, so the path is most likely a file. `metadata`
-            // still works for file paths even when a server refuses to resolve
-            // them with `canonicalize`.
+            // 列出失败，因此该路径很可能是一个文件。
+            // 即使服务器拒绝用`canonicalize` 解析文件路径，`metadata`仍可用于文件路径。
             let metadata = sftp
                 .metadata(path.to_string())
                 .await
@@ -85,7 +83,7 @@ pub(crate) async fn locate_remote(
     }
 }
 
-/// Deletes a remote file, or a directory and everything below it.
+/// 删除远程文件，或删除目录及其下所有内容。
 pub(crate) async fn delete_remote_path(sftp: &SftpSession, root: &str) -> Result<(), String> {
     let metadata = sftp
         .symlink_metadata(root.to_string())

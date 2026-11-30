@@ -56,8 +56,7 @@ impl RgFtpApp {
                 }
                 let host_key_rejected = error.contains("未信任服务器主机密钥");
                 if host_key_rejected {
-                    // The user already saw and dismissed the key prompt; do not
-                    // report their deliberate cancellation as a failure.
+                    // 用户已经看到并关闭了密钥提示；不要把他们的主动取消报告为失败。
                     self.status = format!("已取消连接 {profile_name}").into();
                     self.status_kind = StatusKind::Info;
                 } else {
@@ -171,8 +170,7 @@ impl RgFtpApp {
                     if user_requested {
                         self.status_kind = StatusKind::Info;
                     } else {
-                        // The remote side went away on its own: leave a hint on
-                        // the sidebar row until the user reconnects.
+                        // 远程端自行断开：在侧边栏行上保留提示，直到用户重新连接。
                         self.status_kind = StatusKind::Error;
                         self.disconnected_notices
                             .insert(session_id.clone(), message.clone().into());
@@ -269,10 +267,8 @@ impl RgFtpApp {
                     );
                 }
 
-                // Every outcome is reported by a toast, so the progress row
-                // disappears as soon as the transfer finishes. Refresh both
-                // panes so partial or completed transfers show up right away,
-                // re-applying the current search query and hidden-file setting.
+                // 每个结果都会通过 toast 报告，因此传输完成后进度行会立即消失。
+                // 刷新两个面板，让部分完成或已完成的传输立刻显示出来，同时重新应用当前的搜索查询和隐藏文件设置。
                 self.transfer = None;
                 let local_path = self.local.path.clone();
                 self.load_local_dir(local_path, cx);
@@ -283,8 +279,7 @@ impl RgFtpApp {
                     self.refresh_session_remote(&active_id, cx);
                 }
 
-                // The next queued task, if any, starts after the refresh
-                // requests have been queued, so its listing is up to date.
+                // 下一个排队任务（如果有）会在刷新请求入队之后开始，因此它的列表是最新的。
                 self.start_next_transfer(cx);
             }
             BackendEvent::FileOpFinished {
@@ -325,14 +320,13 @@ impl RgFtpApp {
             }
         }
 
-        // Disconnects and session fallbacks change which path is shown even
-        // when no listing arrives, so keep the path box in step.
+        // 断开连接和会话回退会改变显示的路径，即使没有列表到达，因此要让路径框保持同步。
         self.sync_remote_path_input(false, window, cx);
         self.sync_taskbar_progress();
         cx.notify();
     }
 
-    /// Shows a self-dismissing notification in the top-right corner.
+    /// 在右上角显示一个会自动消失的通知。
     pub(super) fn push_toast(
         &mut self,
         kind: ToastKind,
@@ -350,8 +344,7 @@ impl RgFtpApp {
             self.toasts.remove(0);
         }
 
-        // Errors usually carry a reason, so leave them on screen long enough
-        // to be read.
+        // 错误通常带有原因，因此让它们在屏幕上停留足够久，以便阅读。
         let duration = match kind {
             ToastKind::Error => std::time::Duration::from_secs(6),
             _ => std::time::Duration::from_secs(3),
@@ -379,9 +372,8 @@ impl RgFtpApp {
             .right(px(16.0))
             .gap_2()
             .children(self.toasts.iter().map(|toast| {
-                // The success / danger colors are saturated mid-tone fills, so
-                // a dark ink reads much better than the theme's light
-                // `*_foreground`. The cancel toast keeps the muted pairing.
+                // 成功 / 危险色是饱和的中间调填充，因此深色墨迹比主题中较浅的 `*_foreground` 可读性好得多。
+                // 取消 toast 仍保持柔和的搭配。
                 let dark_ink = hsla(0.0, 0.0, 0.06, 0.95);
                 let (bg, fg, icon) = match toast.kind {
                     ToastKind::Success => (colors.success, dark_ink, IconName::CircleCheck),
@@ -411,7 +403,7 @@ impl RgFtpApp {
             .into_any_element()
     }
 
-    /// Whether `session_id` has a running transfer or tasks waiting in the queue.
+    /// `session_id` 是否有正在运行的传输或队列中等待的任务。
     pub(super) fn session_is_transferring(&self, session_id: &str) -> bool {
         self.transfer
             .as_ref()
@@ -422,20 +414,19 @@ impl RgFtpApp {
                 .any(|queued| queued.request.session_id() == session_id)
     }
 
-    /// Whether the active session has a transfer running or queued.
+    /// 活动会话是否有正在运行或排队的传输。
     pub(super) fn active_session_is_transferring(&self) -> bool {
         self.active_session
             .as_deref()
             .is_some_and(|session_id| self.session_is_transferring(session_id))
     }
 
-    /// Whether any transfer is running or waiting, across every session.
+    /// 所有会话中是否有任何正在运行或等待的传输。
     pub(super) fn has_transfer_tasks(&self) -> bool {
         self.transfer.is_some() || !self.transfer_queue.is_empty()
     }
 
-    /// Mirrors the running transfer onto the Windows taskbar button, and
-    /// removes the overlay once nothing is in flight.
+    /// 将运行中的传输镜像到 Windows 任务栏按钮，并在没有进行中的任务时移除叠加图标。
     pub(super) fn sync_taskbar_progress(&self) {
         match &self.transfer {
             Some(transfer) if !transfer.done => {
@@ -469,9 +460,7 @@ impl RgFtpApp {
         self.sessions.get_mut(&id)
     }
 
-    /// `uniform_list` only reports its scroll metrics after the first layout
-    /// pass, so request a couple of follow-up frames to let the scrollbar
-    /// size its thumb from real viewport and content sizes.
+    /// `uniform_list` 只有在第一次布局之后才会报告滚动指标，因此请求若干后续帧，让滚动条根据真实的视口和内容尺寸来确定滑块大小。
     pub(super) fn refresh_scrollbar_layout(cx: &mut Context<Self>) {
         cx.spawn(async move |this, cx| {
             for _ in 0..2 {
@@ -507,7 +496,7 @@ impl RgFtpApp {
         cx.notify();
     }
 
-    /// Accepts the key from a pending host-key prompt and resumes connecting.
+    /// 接受待处理主机密钥提示中的密钥，并恢复连接。
     pub(super) fn trust_host_key(
         &mut self,
         request_id: u64,
@@ -527,7 +516,7 @@ impl RgFtpApp {
         cx.notify();
     }
 
-    /// Rejects the key from a pending host-key prompt and aborts connecting.
+    /// 拒绝待处理主机密钥提示中的密钥，并中止连接。
     pub(super) fn reject_host_key(&mut self, request_id: u64, cx: &mut Context<Self>) {
         self.worker
             .respond_host_key(request_id, HostKeyDecision::Reject);

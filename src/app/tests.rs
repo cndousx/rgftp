@@ -45,7 +45,7 @@ fn shift_click_selects_an_inclusive_range_from_the_anchor() {
     assert_eq!(selection.indices, HashSet::from([1, 2, 3, 4]));
     assert!(selection.is_multi());
 
-    // Dragging the range backwards keeps the original anchor.
+    // 反向拖动范围时保留原来的锚点。
     selection.apply_click(2, true, false, 6);
     assert_eq!(selection.indices, HashSet::from([1, 2]));
 }

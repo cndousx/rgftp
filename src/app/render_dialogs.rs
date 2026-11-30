@@ -491,10 +491,8 @@ impl RgFtpApp {
             .items_center()
             .justify_center()
             .bg(hsla(0.0, 0.0, 0.0, 0.34))
-            // The backdrop floats above the file lists and sidebar. Without
-            // this, their hitboxes stay "hovered" through the overlay, so a
-            // text selection drag inside a dialog input can start dragging the
-            // file/connection row underneath the pointer.
+            // 背景遮罩浮在文件列表和侧边栏之上。
+            // 否则它们的命中区域会穿过遮罩保持“悬停”状态，在对话框输入框内拖动选择文本时，可能会开始拖拽指针下方的文件/连接行。
             .occlude()
             .child(panel)
             .into_any_element()

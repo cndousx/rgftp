@@ -3,8 +3,7 @@ use super::*;
 
 impl RgFtpApp {
     pub(super) fn close_dialog(&mut self, cx: &mut Context<Self>) {
-        // Dismissing the host-key prompt rejects the key, so the pending SSH
-        // handshake is always answered instead of hanging forever.
+        // 关闭主机密钥提示意味着拒绝该密钥，因此待处理的 SSH 握手始终会得到应答，而不会永远挂起。
         if let DialogState::HostKey(prompt) = &self.dialog {
             let request_id = prompt.request_id;
             self.worker
@@ -16,8 +15,7 @@ impl RgFtpApp {
             return;
         }
 
-        // Dismissing an overwrite prompt skips that file and moves on to the
-        // next conflicting transfer, if any.
+        // 关闭覆盖提示会跳过该文件，并继续处理下一个冲突的传输（如果有）。
         if let DialogState::Confirm(confirm) = &self.dialog {
             match &confirm.action {
                 ConfirmAction::UploadOverwrite(_) => {
@@ -31,8 +29,7 @@ impl RgFtpApp {
                     let name = download.name.clone();
                     self.pending_download_overwrite.pop_front();
                     self.dialog = DialogState::None;
-                    // Cancelling the prompt stops this download instead of
-                    // overwriting the existing local file.
+                    // 取消提示会停止此下载，而不是覆盖已存在的本地文件。
                     self.status = format!("已取消下载：{name}").into();
                     self.status_kind = StatusKind::Info;
                     self.push_toast(ToastKind::Cancel, format!("下载已取消：{name}"), cx);
@@ -255,8 +252,7 @@ impl RgFtpApp {
         cx.notify();
     }
 
-    /// Asks before overwriting a remote file that was just dropped onto the
-    /// server pane.
+    /// 在覆盖刚刚拖放到服务器面板上的远程文件之前进行询问。
     pub(super) fn prompt_next_upload_overwrite(&mut self, cx: &mut Context<Self>) {
         let Some(upload) = self.pending_upload_overwrite.front().cloned() else {
             return;
@@ -269,14 +265,13 @@ impl RgFtpApp {
             confirm_icon: IconName::Upload,
             danger: false,
         });
-        // The dialog can appear while the app is not focused, so play a sound
-        // and blink a red badge on the taskbar button as well.
+        // 对话框可能在应用未获得焦点时出现，因此也要播放声音并在任务栏按钮上闪烁红色徽章。
         crate::taskbar::notify();
         cx.notify();
     }
 
-    /// Asks before overwriting a local file when downloading. The download is
-    /// only queued after the user confirms.
+    /// 下载时在覆盖本地文件之前进行询问。
+    /// 只有用户确认后，下载才会进入队列。
     pub(super) fn prompt_next_download_overwrite(&mut self, cx: &mut Context<Self>) {
         let Some(download) = self.pending_download_overwrite.front().cloned() else {
             return;
@@ -293,8 +288,7 @@ impl RgFtpApp {
         cx.notify();
     }
 
-    /// Shows the next pending overwrite confirmation, or drops the taskbar
-    /// attention badge once both upload and download prompts are handled.
+    /// 显示下一个待处理的覆盖确认；当上传和下载提示都处理完后，移除任务栏注意力徽章。
     pub(super) fn prompt_next_conflict(&mut self, cx: &mut Context<Self>) {
         if !self.pending_download_overwrite.is_empty() {
             self.prompt_next_download_overwrite(cx);
@@ -320,8 +314,7 @@ impl RgFtpApp {
         cx.notify();
     }
 
-    /// Explains why a right click did not open the file context menu while
-    /// several files are selected.
+    /// 解释为什么在选中多个文件时右键单击没有打开文件上下文菜单。
     pub(super) fn report_context_menu_disabled(&mut self, count: usize, cx: &mut Context<Self>) {
         self.context_menu = None;
         self.status = format!("已选中 {count} 个项目：批量选择时右键菜单不可用").into();
@@ -336,8 +329,7 @@ impl RgFtpApp {
         position: gpui_kit::Point<Pixels>,
         cx: &mut Context<Self>,
     ) {
-        // With more than one file selected the context menu is disabled: menu
-        // actions only apply to a single file, so the selection is kept as-is.
+        // 选中多个文件时会禁用上下文菜单：菜单操作仅适用于单个文件，因此保持当前选择不变。
         let multi_count = match side {
             Side::Local => self
                 .local
@@ -786,8 +778,7 @@ impl RgFtpApp {
                     .any(|connection| connection.group_id.as_deref() == Some(id.as_str()));
 
                 let Some((target_id, target_name)) = target else {
-                    // Keep the last group if it still owns connections:
-                    // otherwise those connections would disappear from the UI.
+                    // 如果最后一个分组仍拥有连接，就保留它：否则那些连接会从 UI 中消失。
                     if has_connections {
                         let message: SharedString =
                             "这是最后一个分组，请先创建其他分组或删除其中的连接".into();

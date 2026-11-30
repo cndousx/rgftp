@@ -1,9 +1,7 @@
-//! Windows taskbar integration: transfer progress and attention hints.
+//! Windows 任务栏集成：传输进度和注意力提示。
 //!
-//! The state is kept in a thread local because the COM interface and the
-//! `HWND` are both tied to the UI thread. All calls are best effort: when COM
-//! or the shell is unavailable the application keeps working without the
-//! overlay.
+//! 状态保存在线程局部变量中，因为 COM 接口和 `HWND` 都绑定在 UI 线程上。
+//! 所有调用都是尽力而为：当 COM 或 shell 不可用时，应用仍能在没有叠加图标的情况下正常工作。
 
 #[cfg(not(target_os = "windows"))]
 mod platform {
@@ -15,7 +13,7 @@ mod platform {
 
     pub fn clear() {}
 
-    /// Attention hints (sound + taskbar badge) are Windows-only.
+    /// 注意力提示（声音 + 任务栏徽章）仅限 Windows。
     pub fn notify() {}
 
     pub fn clear_notification() {}
@@ -43,7 +41,7 @@ mod platform {
         list: ITaskbarList3,
     }
 
-    // The state is only ever touched from the UI thread.
+    // 该状态仅会在 UI 线程中访问。
     thread_local! {
         static STATE: RefCell<Option<TaskbarState>> = const { RefCell::new(None) };
         static WINDOW: Cell<Option<HWND>> = const { Cell::new(None) };
@@ -51,15 +49,15 @@ mod platform {
         static BLINK_VISIBLE: Cell<bool> = const { Cell::new(false) };
     }
 
-    /// Interval of the blinking warning badge on the taskbar button.
+    /// 任务栏按钮上闪烁警告徽章的间隔。
     const BLINK_INTERVAL_MS: u32 = 600;
 
     fn hwnd() -> Option<HWND> {
         WINDOW.with(Cell::get)
     }
 
-    /// Binds the taskbar list to the application window. Safe to call again;
-    /// the previous binding is replaced.
+    /// 将任务栏列表绑定到应用窗口。
+    /// 可安全地重复调用；先前的绑定会被替换。
     pub fn init(window: &Window) {
         let Ok(handle) = HasWindowHandle::window_handle(window) else {
             return;
@@ -71,8 +69,7 @@ mod platform {
         WINDOW.with(|cell| cell.set(Some(hwnd)));
 
         unsafe {
-            // Ignore RPC_E_CHANGED_MODE: if COM already lives in another
-            // apartment the shell object is still creatable in-process.
+            // 忽略 RPC_E_CHANGED_MODE：如果 COM 已位于其他套间中，shell 对象仍可在进程内创建。
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
             let Ok(list): windows::core::Result<ITaskbarList3> = CoCreateInstance(
                 &TaskbarList,
@@ -90,7 +87,7 @@ mod platform {
         }
     }
 
-    /// Shows a determinate bar when `total` is known, otherwise a marquee.
+    /// 当 `total` 已知时显示确定进度条，否则显示跑马灯。
     pub fn set_progress(transferred: u64, total: u64) {
         let Some(hwnd) = hwnd() else {
             return;
@@ -113,7 +110,7 @@ mod platform {
         });
     }
 
-    /// Removes the overlay from the taskbar button.
+    /// 从任务栏按钮上移除叠加图标。
     pub fn clear() {
         let Some(hwnd) = hwnd() else {
             return;
@@ -129,7 +126,7 @@ mod platform {
         });
     }
 
-    /// Toggles the red warning badge between visible and hidden.
+    /// 在可见和隐藏之间切换红色警告徽章。
     fn set_badge_visible(visible: bool) {
         BLINK_VISIBLE.with(|flag| flag.set(visible));
         let Some(hwnd) = hwnd() else {
@@ -142,8 +139,7 @@ mod platform {
             };
             unsafe {
                 if visible {
-                    // `IDI_ERROR` is the red circle system icon, which reads
-                    // as an alert even at taskbar size.
+                    // `IDI_ERROR` 是红色圆形系统图标，即使在任务栏尺寸下也能被识别为警报。
                     if let Ok(icon) = LoadIconW(None, IDI_ERROR) {
                         let description = HSTRING::from("文件已存在，需要确认");
                         let _ = state.list.SetOverlayIcon(hwnd, icon, &description);
@@ -171,12 +167,9 @@ mod platform {
         }
     }
 
-    /// Asks for attention when a modal prompt needs an answer: plays the
-    /// system notification sound and blinks a red warning badge on the
-    /// taskbar button until the prompt is answered.
+    /// 当模态提示需要回答时请求注意：播放系统通知声音，并在任务栏按钮上闪烁红色警告徽章，直到提示被回答。
     pub fn notify() {
-        // The sound does not depend on the taskbar integration, so play it
-        // even when COM or the shell is unavailable.
+        // 声音不依赖任务栏集成，因此即使 COM 或 shell 不可用也要播放。
         unsafe {
             let _ = MessageBeep(MB_ICONEXCLAMATION);
         }
@@ -188,7 +181,7 @@ mod platform {
         BLINK_TIMER.with(|slot| slot.set(timer));
     }
 
-    /// Stops blinking and removes the warning badge from the taskbar button.
+    /// 停止闪烁，并从任务栏按钮上移除警告徽章。
     pub fn clear_notification() {
         stop_blink();
         set_badge_visible(false);

@@ -73,11 +73,10 @@ impl DragItem {
     }
 }
 
-/// The payload of one file drag. Holds every selected item so a batch of files
-/// can be transferred with a single drag.
+/// 一次文件拖拽的载荷。
+/// 包含所有选中的条目，以便通过一次拖拽传输一批文件。
 ///
-/// `items` is shared so rows rendered for the same selection can all point at
-/// one list instead of cloning every selected name.
+/// `items` 是共享的，因此为同一选择渲染的每一行都可以指向同一个列表，而无需克隆每个选中的名称。
 #[derive(Clone)]
 struct FileDrag {
     source: Side,
@@ -92,7 +91,7 @@ impl FileDrag {
         }
     }
 
-    /// Label shown in the drag preview.
+    /// 拖拽预览中显示的标签。
     fn label(&self) -> SharedString {
         match self.items.as_slice() {
             [item] => item.name.clone().into(),
@@ -100,20 +99,19 @@ impl FileDrag {
         }
     }
 
-    /// The preview uses a folder icon only when every dragged item is a folder.
+    /// 只有当所有被拖拽的条目都是文件夹时，预览才使用文件夹图标。
     fn all_dirs(&self) -> bool {
         !self.items.is_empty() && self.items.iter().all(|item| item.is_dir)
     }
 }
 
-/// Multi-selection state for one file pane.
+/// 一个文件面板的多选状态。
 ///
-/// Selection is index based into the currently visible (filtered) entries, so
-/// it is cleared whenever the listing or the filter changes.
+/// 选择基于当前可见（过滤后）条目的索引，因此每当列表或过滤条件变化时都会被清空。
 #[derive(Clone, Default)]
 struct Selection {
     indices: HashSet<usize>,
-    /// Anchor of the last non-shift selection, used for shift+click ranges.
+    /// 最近一次非 Shift 选择的锚点，用于 Shift+单击范围选择。
     anchor: Option<usize>,
 }
 
@@ -127,8 +125,7 @@ impl Selection {
         self.indices.len()
     }
 
-    /// True while more than one item is selected; batch mode disables the
-    /// per-file context menu.
+    /// 选中多个条目时为真；批量模式会禁用单文件的上下文菜单。
     fn is_multi(&self) -> bool {
         self.indices.len() > 1
     }
@@ -139,9 +136,7 @@ impl Selection {
         self.anchor = Some(index);
     }
 
-    /// Applies a row click: plain replaces the selection, the secondary
-    /// (Ctrl / Cmd) modifier toggles one item, Shift selects a range from the
-    /// anchor.
+    /// 处理一次行点击：普通点击替换选择，辅助键（Ctrl / Cmd）切换单个条目，Shift 从锚点选择一段范围。
     fn apply_click(&mut self, index: usize, shift: bool, toggle: bool, len: usize) {
         self.retain_valid(len);
         if shift {
@@ -163,7 +158,7 @@ impl Selection {
         }
     }
 
-    /// Drops indices that no longer exist in the listing.
+    /// 丢弃列表中已不存在的索引。
     fn retain_valid(&mut self, len: usize) {
         self.indices.retain(|index| *index < len);
         if self.anchor.is_some_and(|anchor| anchor >= len) {
@@ -171,7 +166,7 @@ impl Selection {
         }
     }
 
-    /// The selected entries in listing order, used to build a batch drag.
+    /// 按列表顺序返回选中的条目，用于构建批量拖拽。
     fn drag_items(&self, side: Side, entries: &[FileEntry]) -> Vec<DragItem> {
         let mut indices: Vec<usize> = self.indices.iter().copied().collect();
         indices.sort_unstable();
@@ -201,14 +196,14 @@ impl SidebarDragItem {
     }
 }
 
-/// Where a sidebar drag would be inserted if the pointer is released now.
+/// 如果此时释放指针，侧边栏拖拽将插入到的位置。
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum SidebarDropTarget {
-    /// Insert a group before or after another group header.
+    /// 在另一个分组表头之前或之后插入分组。
     Group { id: String, before: bool },
-    /// Insert a connection before or after another connection row.
+    /// 在另一条连接行之前或之后插入连接。
     Connection { id: String, before: bool },
-    /// Append a connection to the end of a group.
+    /// 将连接追加到分组的末尾。
     GroupEnd { group_id: String },
 }
 
@@ -252,8 +247,8 @@ struct SessionState {
 }
 
 struct TransferView {
-    /// The session (server) this transfer belongs to. The progress row is only
-    /// shown while that session is active.
+    /// 此传输所属的会话（服务器）。
+    /// 仅当该会话处于活动状态时，才会显示进度行。
     session_id: String,
     id: u64,
     name: String,
@@ -362,7 +357,7 @@ struct ChmodForm {
     session_id: String,
     path: String,
     name: String,
-    /// Permission bits for owner / group / other, masked to `0o777`.
+    /// 所有者 / 组 / 其他的权限位，掩码为 `0o777`。
     mode: u32,
 }
 
@@ -374,7 +369,7 @@ struct FileInfoForm {
     error: Option<String>,
 }
 
-/// A pending "do you trust this server key?" question from the backend.
+/// 后端发来的待处理问题：“你信任这个服务器密钥吗？”
 struct HostKeyPrompt {
     profile_id: String,
     request_id: u64,
@@ -382,7 +377,7 @@ struct HostKeyPrompt {
     port: u16,
     key_type: String,
     fingerprint: String,
-    /// Set when a previously trusted key for this host no longer matches.
+    /// 当此主机先前受信任的密钥不再匹配时设置。
     previous_fingerprint: Option<String>,
 }
 
@@ -394,8 +389,7 @@ struct QueuedUpload {
     name: String,
 }
 
-/// A download whose local target already exists, waiting for the user to
-/// confirm overwriting it.
+/// 本地目标已存在、等待用户确认覆盖的下载。
 #[derive(Clone)]
 struct QueuedDownload {
     session_id: String,
@@ -415,7 +409,7 @@ impl QueuedDownload {
     }
 }
 
-/// A single upload or download waiting to be dispatched to the backend.
+/// 等待分发到后端的单个上传或下载。
 #[derive(Clone)]
 enum TransferRequest {
     Upload {
@@ -453,10 +447,10 @@ impl TransferRequest {
     }
 }
 
-/// A transfer that has been queued behind the active one.
+/// 已排到活动传输之后的传输任务。
 #[derive(Clone)]
 struct QueuedTransfer {
-    /// App-local identifier, used to remove a specific queued task.
+    /// 应用内标识符，用于移除特定的排队任务。
     queue_id: u64,
     request: TransferRequest,
 }
@@ -483,11 +477,11 @@ struct ConfirmDialog {
     title: SharedString,
     message: SharedString,
     action: ConfirmAction,
-    /// Label of the confirm button, e.g. `删除` or `覆盖`.
+    /// 确认按钮的标签，例如 `删除` 或 `覆盖`。
     confirm_label: SharedString,
-    /// Icon of the confirm button.
+    /// 确认按钮的图标。
     confirm_icon: IconName,
-    /// Whether the confirm button uses the danger style.
+    /// 确认按钮是否使用危险样式。
     danger: bool,
 }
 
@@ -517,10 +511,9 @@ pub struct RgFtpApp {
     sessions: HashMap<String, SessionState>,
     active_session: Option<String>,
     connecting: HashSet<String>,
-    /// Sessions the user asked to disconnect, so the matching `Disconnected`
-    /// event is not mistaken for a server-side failure.
+    /// 用户主动要求断开的会话，这样匹配的 `Disconnected`事件就不会被误认为是服务器端故障。
     disconnecting: HashSet<String>,
-    /// Unexpected disconnects, keyed by profile id, shown on the sidebar row.
+    /// 意外断开连接，按配置 id 索引，显示在侧边栏行上。
     disconnected_notices: HashMap<String, SharedString>,
     dialog: DialogState,
     transfer: Option<TransferView>,
@@ -537,8 +530,7 @@ pub struct RgFtpApp {
     remote_path: Entity<InputState>,
     local_query: String,
     remote_query: String,
-    /// A user-initiated remote navigation is waiting for the backend listing,
-    /// so its result must update the path box even while it has focus.
+    /// 一次用户发起的远程导航正在等待后端列表结果，因此即使路径框拥有焦点，结果也必须更新它。
     pending_path_jump: bool,
     _search_subscriptions: Vec<Subscription>,
     toasts: Vec<ToastItem>,
@@ -546,18 +538,18 @@ pub struct RgFtpApp {
     pending_upload_overwrite: std::collections::VecDeque<QueuedUpload>,
     pending_download_overwrite: std::collections::VecDeque<QueuedDownload>,
     sidebar_drop_target: Option<SidebarDropTarget>,
-    /// A file drag is hovering the remote pane while no session is connected.
+    /// 文件拖拽正在没有连接会话时悬停在远程面板上。
     remote_drag_blocked: bool,
-    /// Fade + circular wash covering a manual light/dark switch.
+    /// 覆盖手动明暗切换的淡入淡出 + 圆形光晕。
     theme_transition: Option<ThemeTransition>,
 }
 
-/// A manual theme switch in flight, driven frame by frame from the click point.
+/// 正在进行中的手动主题切换，从点击点开始逐帧驱动。
 struct ThemeTransition {
-    /// Window-local coordinates of the theme button, in pixels.
+    /// 主题按钮的窗口内坐标（像素）。
     origin_x: f32,
     origin_y: f32,
-    /// Distance from the origin to the farthest window corner, with a margin.
+    /// 从原点到最远窗口角的距离，并留有余量。
     radius: f32,
     from: ThemeColor,
     to: ThemeColor,
@@ -682,8 +674,7 @@ impl RgFtpApp {
 
         app.load_local_dir(local_path, cx);
 
-        // Keep the window open while any upload or download is in flight, so
-        // the user cannot accidentally kill the transfer by closing the window.
+        // 只要有上传或下载正在进行，就保持窗口打开，以免用户关闭窗口时意外终止传输。
         let weak_app = cx.weak_entity();
         window.on_window_should_close(cx, move |_, cx| {
             let Ok(allowed) = weak_app.update(cx, |app, cx| {

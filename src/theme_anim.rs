@@ -1,10 +1,7 @@
-//! Animated light/dark theme switching.
+//! 明暗主题的动画切换。
 //!
-//! GPUI can't snapshot the window, so a classic clip-the-new-theme-to-a-circle
-//! reveal is out of reach: the palette is a global that every component reads
-//! while it renders. Instead the palette itself is interpolated frame by frame
-//! and a circular wash expands from the theme button on top of the page, which
-//! reads as the new theme spreading out of the control that was clicked.
+//! GPUI 无法对窗口截图，因此无法实现经典的“把新主题裁剪成一个圆”的揭示效果：调色板是一个全局值，每个组件在渲染时都会读取它。
+//! 这里改为逐帧对调色板本身进行插值，同时从主题按钮处向外扩散一圈圆形光晕覆盖在页面上，看起来就像新主题从被点击的控件中蔓延开来。
 
 use std::time::Instant;
 
@@ -12,26 +9,26 @@ use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::theme::{Colorize as _, Theme, ThemeColor, ThemeMode};
 use gpui_kit::{App, Hsla};
 
-/// How long a theme switch takes, in seconds.
+/// 主题切换的持续时间（秒）。
 pub const DURATION: f32 = 0.42;
 
-/// Linear progress of a transition that started at `started`, clamped to 0..=1.
+/// 从 `started` 开始的过渡的线性进度，限制在 0..=1。
 pub fn progress(started: Instant) -> f32 {
     (started.elapsed().as_secs_f32() / DURATION).clamp(0.0, 1.0)
 }
 
-/// Smooth acceleration out of the click point and back to rest at the end.
+/// 从点击点平滑加速，并在结束时平滑回到静止。
 pub fn ease(t: f32) -> f32 {
     let t = t.clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
 
-/// Mixes two colors in Oklab space, `t` being the weight of `to`.
+/// 在 Oklab 色彩空间中混合两种颜色，`t` 是 `to` 的权重。
 pub fn mix_color(from: Hsla, to: Hsla, t: f32) -> Hsla {
     from.mix_oklab(to, 1.0 - t)
 }
 
-/// The palette a mode resolves to, without switching the app over to it.
+/// 某个模式解析出的调色板，但不会把应用切换到该模式。
 pub fn palette_for(mode: ThemeMode, cx: &App) -> ThemeColor {
     let theme = cx.theme();
     let config = if mode.is_dark() {
@@ -44,17 +41,14 @@ pub fn palette_for(mode: ThemeMode, cx: &App) -> ThemeColor {
     probe.colors
 }
 
-/// Replaces the live palette, keeping every copy of the theme in step.
+/// 替换当前生效的调色板，并让主题的每一份副本保持同步。
 pub fn apply(colors: ThemeColor, cx: &mut App) {
     Theme::update(cx, move |theme| theme.colors = colors);
 }
 
-/// Interpolates every color token so text, borders and backgrounds fade
-/// together instead of snapping one by one.
+/// 对每个颜色 token 进行插值，使文本、边框和背景一起渐变，而不是逐个突变。
 ///
-/// `ThemeColor` is `#[non_exhaustive]`, so fields added to it in a future
-/// release simply keep the starting palette over the transition and snap to
-/// their target with the final theme change.
+/// `ThemeColor` 是 `#[non_exhaustive]`，因此未来版本新增的字段在过渡期间会保持起始调色板，并在最终切换主题时跳到目标值。
 pub fn blend(from: ThemeColor, to: ThemeColor, t: f32) -> ThemeColor {
     let mix = |a: Hsla, b: Hsla| mix_color(a, b, t);
     let mut out = from;

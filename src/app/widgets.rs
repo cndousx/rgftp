@@ -120,8 +120,8 @@ pub(super) fn field_label(
         .into_any_element()
 }
 
-/// Filters a directory listing by the hidden-file toggle and the fuzzy
-/// search box. Directory rows are kept in the original (sorted) order.
+/// 根据隐藏文件开关和模糊搜索框过滤目录列表。
+/// 目录行保持原来的（已排序）顺序。
 pub(super) fn filter_entries(
     entries: &[FileEntry],
     query: &str,
@@ -136,9 +136,7 @@ pub(super) fn filter_entries(
         .collect()
 }
 
-/// Splits a dragged remote batch into downloads that can start right away and
-/// ones that need an overwrite confirmation because the local target name is
-/// already taken.
+/// 将拖拽的远程批次拆分为可以立即开始的下载，以及因本地目标名称已被占用而需要确认覆盖的下载。
 pub(super) fn partition_download_conflicts(
     target_dir: &Path,
     session_id: &str,
@@ -165,7 +163,7 @@ pub(super) fn partition_download_conflicts(
     (ready, conflicts)
 }
 
-/// True when anything already occupies `path`, including a broken symlink.
+/// 当 `path` 已被任何东西占用时为真，包括损坏的符号链接。
 pub(super) fn local_target_exists(path: &Path) -> bool {
     std::fs::symlink_metadata(path).is_ok()
 }
@@ -297,10 +295,9 @@ pub(super) fn render_pane_error(
         .into_any_element()
 }
 
-/// Forces the OS cursor while a file drag is in progress on Windows.
+/// 在 Windows 上文件拖拽进行期间强制设置操作系统光标。
 ///
-/// GPUI skips platform cursor updates while the mouse is captured (which is the
-/// case during a drag), so the not-allowed cursor has to be applied directly.
+/// 鼠标被捕获时（拖拽期间正是如此）GPUI 会跳过平台光标更新，因此必须直接应用禁止光标。
 pub(super) fn set_drag_block_cursor(blocked: bool) {
     #[cfg(windows)]
     {

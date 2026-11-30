@@ -4,22 +4,20 @@ use super::*;
 impl RgFtpApp {
     pub(super) fn render_header(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let colors = cx.theme().colors;
-        // While a switch is playing, flip the icon to the theme being entered
-        // right away so the button feels responsive.
+        // 切换进行期间，立即把图标翻转为正在进入的主题，让按钮感觉响应及时。
         let dark = self.theme_transition.as_ref().map_or_else(
             || cx.theme().mode.is_dark(),
             |transition| transition.target.is_dark(),
         );
         let is_macos = cfg!(target_os = "macos");
-        // `muted_foreground` is fairly dim on the dark title bar, which makes the
-        // thin window-control glyphs hard to read. Brighten them in dark mode.
+        // `muted_foreground` 在深色标题栏上相当暗淡，会让细小的窗口控制字形难以辨认。
+        // 在深色模式下将其调亮。
         let control_fg = if dark {
             colors.foreground.opacity(0.85)
         } else {
             colors.muted_foreground
         };
-        // Native platforms ask the window whether it may close, but the custom
-        // title bar on other platforms removes the window directly.
+        // 原生平台会询问窗口是否允许关闭，但其他平台上的自定义标题栏会直接移除窗口。
         let can_close = !self.has_transfer_tasks();
         let close_view = cx.weak_entity();
 
@@ -31,9 +29,8 @@ impl RgFtpApp {
                     colors.secondary_hover
                 };
                 let hover_fg = if close {
-                    // `danger_foreground` is a dark red in the dark theme, which
-                    // leaves the close glyph barely visible on the red hover
-                    // background. Plain white reads clearly in both themes.
+                    // `danger_foreground` 在深色主题中是暗红色，会让关闭字形在红色悬停背景上几乎看不见。
+                    // 纯白色在两种主题下都很清晰。
                     white()
                 } else {
                     colors.foreground
@@ -355,8 +352,7 @@ impl RgFtpApp {
                 .on_drag_move(cx.listener({
                     let group_id = group_id.clone();
                     move |this, event: &DragMoveEvent<SidebarDragItem>, _, cx| {
-                        // Every `on_drag_move` listener in the tree is invoked, so
-                        // only react when the pointer is actually over this header.
+                        // 树中的每个 `on_drag_move` 监听器都会被调用，因此只有指针确实位于此表头上时才作出反应。
                         if !event.bounds.contains(&event.event.position) {
                             return;
                         }
@@ -418,8 +414,7 @@ impl RgFtpApp {
                         if !event.bounds.contains(&event.event.position) {
                             return;
                         }
-                        // Dropping in the gap or empty space of the group adds
-                        // the connection at the end.
+                        // 拖放到分组的间隙或空白区域会将连接添加到末尾。
                         let target = match event.drag(cx) {
                             SidebarDragItem::Connection { .. } => {
                                 Some(SidebarDropTarget::GroupEnd {
@@ -616,8 +611,7 @@ impl RgFtpApp {
                     .on_drag_move(cx.listener({
                         let connection_id = connection.id.clone();
                         move |this, event: &DragMoveEvent<SidebarDragItem>, _, cx| {
-                            // See the group header: drag move listeners fire for
-                            // every element, so filter by the pointer position.
+                            // 参见分组表头：拖拽移动监听器会为每个元素触发，因此按指针位置进行过滤。
                             if !event.bounds.contains(&event.event.position) {
                                 return;
                             }
@@ -704,7 +698,7 @@ impl RgFtpApp {
             .bg(colors.sidebar)
             .on_drag_move(
                 cx.listener(|this, _: &DragMoveEvent<SidebarDragItem>, _, cx| {
-                    // Clear the indicator when the pointer leaves all drop targets.
+                    // 当指针离开所有拖放目标时清除指示器。
                     this.set_sidebar_drop_target(None, cx);
                 }),
             )
@@ -1139,8 +1133,7 @@ impl RgFtpApp {
                 }),
             )
             .on_mouse_move(cx.listener(|this, _, _, cx| {
-                // A cancelled drag never reaches `on_drop`, so clear the hint as
-                // soon as the pointer moves again without an active drag.
+                // 被取消的拖拽永远不会到达 `on_drop`，因此一旦指针在没有活动拖拽的情况下再次移动，就立即清除提示。
                 if !cx.has_active_drag() {
                     this.clear_remote_drag_state(cx);
                 }
@@ -1166,9 +1159,8 @@ impl RgFtpApp {
         let mono = cx.theme().mono_font_family.clone();
         let connected = self.active_session_state().is_some();
         let transferring = self.active_session_is_transferring();
-        // A server-side disconnect leaves no active session behind. Show the
-        // hint next to the remote pane title so it stays visible without
-        // cluttering the sidebar.
+        // 服务器端断开连接后不会留下活动会话。
+        // 在远程面板标题旁边显示提示，这样它既保持可见，又不会让侧边栏显得杂乱。
         let server_disconnected = self.active_session.is_none()
             && self.connecting.is_empty()
             && !self.disconnected_notices.is_empty();
@@ -1655,8 +1647,7 @@ impl RgFtpApp {
             .into_any_element()
     }
 
-    /// Queued transfers that belong to the session currently shown, so one
-    /// server never shows another server's waiting tasks.
+    /// 属于当前显示会话的排队传输，这样一台服务器永远不会显示另一台服务器等待中的任务。
     pub(super) fn active_transfer_queue(&self) -> Vec<QueuedTransfer> {
         let Some(active_id) = self.active_session.as_deref() else {
             return Vec::new();
@@ -1668,8 +1659,8 @@ impl RgFtpApp {
             .collect()
     }
 
-    /// Lists the transfers waiting behind the active one. At most three rows
-    /// are visible; more than that scrolls.
+    /// 列出活动传输之后等待的传输。
+    /// 最多可见三行；更多时会滚动。
     pub(super) fn render_transfer_queue(
         &self,
         items: Vec<QueuedTransfer>,

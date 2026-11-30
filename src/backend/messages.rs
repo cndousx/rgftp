@@ -27,10 +27,9 @@ pub enum BackendEvent {
         profile_id: String,
         error: String,
     },
-    /// The server presented a host key that is unknown or has changed.
+    /// 服务器出示了未知或已更改的主机密钥。
     ///
-    /// The worker waits for [`HostKeyDecision`] before the SSH handshake can
-    /// continue, so the UI must always answer this request.
+    /// 工作线程在 SSH 握手继续之前会等待 [`HostKeyDecision`]，因此 UI 必须始终回答此请求。
     HostKeyVerification {
         profile_id: String,
         request_id: u64,
@@ -38,15 +37,14 @@ pub enum BackendEvent {
         port: u16,
         key_type: String,
         fingerprint: String,
-        /// Fingerprint of the key that was trusted before, when it changed.
+        /// 密钥发生变化时，先前受信任密钥的指纹。
         previous_fingerprint: Option<String>,
     },
     Listed {
         session_id: String,
         path: String,
         entries: Vec<FileEntry>,
-        /// Set when the requested path was a file and `path` is its parent
-        /// directory instead, so the UI can explain the redirect.
+        /// 当请求的路径是文件时设置，此时 `path` 改为其父目录，以便 UI 解释这次跳转。
         file_redirect: Option<String>,
     },
     ListFailed {
@@ -82,13 +80,13 @@ pub enum BackendEvent {
         cancelled: bool,
         message: String,
     },
-    /// Result of a remote rename / delete / chmod.
+    /// 远程重命名 / 删除 / chmod 的结果。
     FileOpFinished {
         session_id: String,
         ok: bool,
         message: String,
     },
-    /// Detailed `stat` information for one remote path.
+    /// 某个远程路径的详细 `stat` 信息。
     FileStat {
         path: String,
         result: Result<RemoteFileInfo, String>,
@@ -98,7 +96,7 @@ pub enum BackendEvent {
     },
 }
 
-/// Everything useful the SFTP server tells us about a single path.
+/// SFTP 服务器告诉我们的关于单个路径的所有有用信息。
 #[derive(Clone, Debug, Default)]
 pub struct RemoteFileInfo {
     pub path: String,
@@ -123,8 +121,7 @@ pub enum BackendCommand {
         session_id: String,
         path: String,
     },
-    /// Resolves a user-typed path: directories are listed directly, while a
-    /// file path opens and lists its parent directory.
+    /// 解析用户输入的路径：目录会直接列出，而文件路径会打开并列出其父目录。
     Locate {
         session_id: String,
         path: String,
@@ -164,12 +161,12 @@ pub enum BackendCommand {
     },
 }
 
-/// How the user answered a [`BackendEvent::HostKeyVerification`] prompt.
+/// 用户如何回答 [`BackendEvent::HostKeyVerification`] 提示。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HostKeyDecision {
-    /// Accept the key, saving it to the known-hosts list when `remember`.
+    /// 接受密钥，当 `remember` 为真时将其保存到已知主机列表。
     Trust { remember: bool },
-    /// Abort the connection because the key was not trusted.
+    /// 因密钥不受信任而中止连接。
     Reject,
 }
 

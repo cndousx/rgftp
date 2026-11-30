@@ -13,8 +13,7 @@ pub fn join_remote(base: &str, name: &str) -> String {
     }
 }
 
-/// Windows marks hidden files with a file attribute rather than a leading dot,
-/// so `desktop.ini` and friends have to be detected from metadata.
+/// Windows 通过文件属性而非前导点来标记隐藏文件，因此 `desktop.ini` 之类的文件需要从元数据中判断。
 pub fn is_hidden(name: &str, metadata: &std::fs::Metadata) -> bool {
     if name.starts_with('.') {
         return true;
@@ -91,9 +90,9 @@ pub fn format_progress(transferred: u64, total: u64) -> String {
     }
 }
 
-/// Case-insensitive subsequence match used by the file pane search boxes.
+/// 文件面板搜索框使用的、大小写不敏感的子序列匹配。
 ///
-/// `"rgt"` matches `"rgftp-config.json"` but `"gtr"` does not.
+/// `"rgt"` 能匹配 `"rgftp-config.json"`，但 `"gtr"` 不能。
 pub fn fuzzy_match(haystack: &str, needle: &str) -> bool {
     let needle = needle.trim().to_lowercase();
     if needle.is_empty() {
@@ -114,12 +113,12 @@ pub fn fuzzy_match(haystack: &str, needle: &str) -> bool {
     wanted.is_none()
 }
 
-/// Formats unix permission bits as octal digits, e.g. `0o644` becomes `644`.
+/// 将 Unix 权限位格式化为八进制数字，例如 `0o644` 变为 `644`。
 pub fn format_mode(mode: u32) -> String {
     format!("{:03o}", mode & 0o777)
 }
 
-/// Formats unix permission bits in the familiar `rwxr-xr-x` form.
+/// 以常见的 `rwxr-xr-x` 形式格式化 Unix 权限位。
 pub fn format_mode_symbolic(mode: u32) -> String {
     let bit = |mask: u32, yes: char| if mode & mask != 0 { yes } else { '-' };
     [

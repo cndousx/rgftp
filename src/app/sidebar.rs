@@ -20,8 +20,7 @@ impl RgFtpApp {
         }
     }
 
-    /// While a file drag hovers the remote pane without a connected session,
-    /// show a not-allowed cursor and a hint instead of silently ignoring the drop.
+    /// 当文件拖拽在没有连接会话时悬停在远程面板上，显示禁止光标和提示，而不是静默忽略拖放。
     pub(super) fn update_remote_drag_state(
         &mut self,
         hovering: bool,
@@ -33,7 +32,7 @@ impl RgFtpApp {
             cx.set_active_drag_cursor_style(CursorStyle::OperationNotAllowed, window);
             set_drag_block_cursor(true);
         } else if self.remote_drag_blocked {
-            // Leaving the pane releases the cursor override we installed above.
+            // 离开面板时释放上面安装的光标覆盖。
             cx.set_active_drag_cursor_style(CursorStyle::Arrow, window);
             set_drag_block_cursor(false);
         }
@@ -51,8 +50,7 @@ impl RgFtpApp {
         }
     }
 
-    /// Applies the pending sidebar drop, if the pointer was released over a
-    /// valid insertion point.
+    /// 如果指针在有效插入点上释放，则应用待处理的侧边栏拖放。
     pub(super) fn drop_on_sidebar(&mut self, item: &SidebarDragItem, cx: &mut Context<Self>) {
         let target = self.sidebar_drop_target.take();
         let moved = match (item, target.as_ref()) {
