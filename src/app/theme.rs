@@ -49,11 +49,16 @@ impl ThemeChoice {
     }
 
     /// 下一次点击会切换到的目标，用于按钮提示。
-    pub(super) fn hint(self, dark_now: bool) -> &'static str {
-        match self.next(dark_now) {
-            Self::Light => "切换到浅色主题",
-            Self::Dark => "切换到深色主题",
-            Self::System => "切换到跟随系统主题",
+    pub(super) fn hint(self, _dark_now: bool) -> &'static str {
+        // match self.next(dark_now) {
+        //     Self::Light => "切换到浅色主题",
+        //     Self::Dark => "切换到深色主题",
+        //     Self::System => "切换到跟随系统主题",
+        // }
+        match self {
+            Self::Light => "主题：浅色",
+            Self::Dark => "主题：深色",
+            _ => "主题：跟随系统",
         }
     }
 
