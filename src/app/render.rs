@@ -42,7 +42,7 @@ impl RgFtpApp {
                 div()
                     .id(id)
                     .h_full()
-                    .w(px(46.0))
+                    .w(px(40.0))
                     .flex_shrink_0()
                     .flex()
                     .items_center()
@@ -83,14 +83,14 @@ impl RgFtpApp {
             .h_full()
             .flex_1()
             .min_w_0()
-            .gap_3()
+            .gap_2()
             .window_control_area(WindowControlArea::Drag)
             .when(!cfg!(target_os = "windows"), |this| {
                 this.on_double_click(|_, window, _| window.zoom_window())
             })
             .child(
                 img(APP_ICON_IMAGE.clone())
-                    .size(px(30.0))
+                    .size(px(24.0))
                     .object_fit(ObjectFit::Contain)
                     .flex_shrink_0(),
             )
@@ -146,7 +146,7 @@ impl RgFtpApp {
         }
 
         h_flex()
-            .h(px(48.0))
+            .h(px(40.0))
             .w_full()
             .flex_shrink_0()
             .pl(if is_macos { px(80.0) } else { px(12.0) })
