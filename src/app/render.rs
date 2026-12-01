@@ -96,21 +96,30 @@ impl RgFtpApp {
             .child(
                 v_flex()
                     .gap_0()
-                    .child(div().text_sm().font_semibold().child("RGFTP"))
+                    .child(
+                        div()
+                            .text_sm()
+                            .line_height(px(16.0))
+                            .font_semibold()
+                            .child("RGFTP"),
+                    )
                     .child(
                         h_flex()
                             .gap_1()
-                            .items_center()
+                            .items_baseline()
+                            .line_height(px(15.0))
                             .child(
                                 div()
-                                    .text_xs()
+                                    .text_size(px(12.))
                                     .text_color(colors.muted_foreground)
                                     .child("SFTP 文件传输"),
                             )
                             .child(
                                 div()
-                                    .text_xs()
+                                    .text_size(px(11.))
                                     .text_color(colors.muted_foreground.opacity(0.7))
+                                    .relative()
+                                    .top(px(1.5))
                                     .child(concat!("v", env!("CARGO_PKG_VERSION"))),
                             ),
                     ),
@@ -145,7 +154,7 @@ impl RgFtpApp {
         }
 
         h_flex()
-            .h(px(40.0))
+            .h(px(44.0))
             .w_full()
             .flex_shrink_0()
             .pl(if is_macos { px(80.0) } else { px(12.0) })
