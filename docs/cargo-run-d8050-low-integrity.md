@@ -1,5 +1,7 @@
 ## 根因：工程目录被打上了“低完整性级别(Low IL)”的沙箱标签
 
+![image-20261201223800132](https://cruder-figure-bed.oss-cn-beijing.aliyuncs.com/markdown/2026/12/01/22-38-02-500-01a2320a-8f07-71c0-95ab-12fbcd66f5dc.png)
+
 `D:\Code\rgftp` 这个目录（以及里面的文件）被之前某次 Codex 沙箱运行改过 ACL：
 
 ```text
