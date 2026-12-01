@@ -368,7 +368,7 @@ impl RgFtpApp {
         v_flex()
             .id("toasts")
             .absolute()
-            .top(px(44.0))
+            .top(px(TITLE_BAR_HEIGHT))
             .right(px(16.0))
             .gap_2()
             .children(self.toasts.iter().map(|toast| {

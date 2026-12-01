@@ -10,6 +10,9 @@ pub(super) const TITLE_BAR_BG_DARK: u32 = 0x191a1b;
 /// App 主体背景色（深色主题）0x1b1c1f
 pub(super) const APP_BG_DARK: u32 = 0x121314;
 
+/// 窗口关闭按钮的悬停背景色。
+pub(super) const WINDOW_CLOSE_HOVER_BG: u32 = 0xd7302e;
+
 /// 主题按钮的三个状态，点击后按 浅色 → 深色 → 跟随系统 循环。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ThemeChoice {

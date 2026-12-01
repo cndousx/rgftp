@@ -1,4 +1,4 @@
-use super::theme::ThemeChoice;
+use super::theme::{ThemeChoice, WINDOW_CLOSE_HOVER_BG};
 use super::widgets::{SidebarDragPreview, render_empty_pane, render_file_row, render_pane_error};
 use super::*;
 
@@ -25,8 +25,8 @@ impl RgFtpApp {
 
         let control_button =
             |id: &'static str, icon: IconName, area: WindowControlArea, close: bool| {
-                let hover_bg = if close {
-                    colors.danger
+                let hover_bg: Hsla = if close {
+                    rgb(WINDOW_CLOSE_HOVER_BG).into()
                 } else {
                     colors.secondary_hover
                 };
@@ -89,7 +89,7 @@ impl RgFtpApp {
             })
             .child(
                 img(APP_ICON_IMAGE.clone())
-                    .size(px(24.0))
+                    .size(px(20.0))
                     .object_fit(ObjectFit::Contain)
                     .flex_shrink_0(),
             )
@@ -98,8 +98,8 @@ impl RgFtpApp {
                     .gap_0()
                     .child(
                         div()
-                            .text_sm()
-                            .line_height(px(16.0))
+                            .text_size(px(13.0))
+                            .line_height(px(14.0))
                             .font_semibold()
                             .child("RGFTP"),
                     )
@@ -107,19 +107,19 @@ impl RgFtpApp {
                         h_flex()
                             .gap_1()
                             .items_baseline()
-                            .line_height(px(15.0))
+                            .line_height(px(12.0))
                             .child(
                                 div()
-                                    .text_size(px(12.))
+                                    .text_size(px(11.))
                                     .text_color(colors.muted_foreground)
                                     .child("SFTP 文件传输"),
                             )
                             .child(
                                 div()
-                                    .text_size(px(11.))
+                                    .text_size(px(10.))
                                     .text_color(colors.muted_foreground.opacity(0.7))
                                     .relative()
-                                    .top(px(1.5))
+                                    .top(px(1.0))
                                     .child(concat!("v", env!("CARGO_PKG_VERSION"))),
                             ),
                     ),
@@ -154,7 +154,7 @@ impl RgFtpApp {
         }
 
         h_flex()
-            .h(px(44.0))
+            .h(px(TITLE_BAR_HEIGHT))
             .w_full()
             .flex_shrink_0()
             .pl(if is_macos { px(80.0) } else { px(12.0) })
@@ -697,7 +697,7 @@ impl RgFtpApp {
         }
 
         v_flex()
-            .w(px(286.0))
+            .w(px(228.0))
             .h_full()
             .flex_shrink_0()
             .border_r_1()

@@ -41,6 +41,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock};
 use std::time::{Instant, UNIX_EPOCH};
 
+/// 自定义标题栏高度。提示 toast 等浮层的定位也依赖它。
+const TITLE_BAR_HEIGHT: f32 = 36.0;
+
 static APP_ICON_IMAGE: LazyLock<Arc<Image>> = LazyLock::new(|| {
     Arc::new(Image::from_bytes(
         ImageFormat::Png,
