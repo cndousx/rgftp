@@ -326,7 +326,7 @@ impl RgFtpApp {
         cx.notify();
     }
 
-    /// 在右上角显示一个会自动消失的通知。
+    /// 在标题栏下方居中显示一个会自动消失的通知。
     pub(super) fn push_toast(
         &mut self,
         kind: ToastKind,
@@ -368,8 +368,10 @@ impl RgFtpApp {
         v_flex()
             .id("toasts")
             .absolute()
-            .top(px(TITLE_BAR_HEIGHT))
-            .right(px(16.0))
+            .top(px(TITLE_BAR_HEIGHT + 8.0))
+            .left_0()
+            .right_0()
+            .items_center()
             .gap_2()
             .children(self.toasts.iter().map(|toast| {
                 // 成功 / 危险色是饱和的中间调填充，因此深色墨迹比主题中较浅的 `*_foreground` 可读性好得多。
@@ -382,7 +384,8 @@ impl RgFtpApp {
                 };
 
                 h_flex()
-                    .w(px(320.0))
+                    // 宽度由提示内容决定；仅对超长错误设置上限，避免撑出窗口。
+                    .max_w(px(560.0))
                     .px_3()
                     .py_2()
                     .gap_2()
@@ -390,10 +393,9 @@ impl RgFtpApp {
                     .bg(bg)
                     .text_color(fg)
                     .shadow_lg()
-                    .child(Icon::new(icon).small().text_color(fg))
+                    .child(Icon::new(icon).small().flex_shrink_0().text_color(fg))
                     .child(
                         div()
-                            .flex_1()
                             .min_w_0()
                             .text_sm()
                             .child(toast.message.clone()),
