@@ -1,5 +1,15 @@
 use super::*;
 
+/// 顶部标题栏背景色（浅色主题）0xf8f8f8
+pub(super) const TITLE_BAR_BG_LIGHT: u32 = 0xf5f6f8;
+/// App 主体背景色（浅色主题）0xffffff
+pub(super) const APP_BG_LIGHT: u32 = 0xffffff;
+
+/// 顶部标题栏背景色（深色主题）0x191a1b
+pub(super) const TITLE_BAR_BG_DARK: u32 = 0x191a1b;
+/// App 主体背景色（深色主题）0x1b1c1f
+pub(super) const APP_BG_DARK: u32 = 0x121314;
+
 /// 主题按钮的三个状态，点击后按 浅色 → 深色 → 跟随系统 循环。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ThemeChoice {
@@ -183,8 +193,8 @@ impl RgFtpApp {
         let radius = transition.radius * theme_anim::ease(progress);
         // 在扩大时淡出，这样当圆形到达最后一个角、过渡结束时不会突然跳变。
         let alpha = 0.5 * (1.0 - progress);
-        // 使用正在进入的调色板上色，使波纹在两个方向上都清晰可辨，而不会融入其下方的背景。
-        let wash = transition.to.background.opacity(alpha);
+        // 使用正在进入的 App 背景色上色，使波纹在两个方向上都清晰可辨，而不会融入其下方的背景。
+        let wash = Self::app_background_for(transition.target).opacity(alpha);
 
         Some(
             div()
@@ -196,6 +206,36 @@ impl RgFtpApp {
                 .rounded_full()
                 .bg(wash)
                 .into_any_element(),
+        )
+    }
+
+    /// App 主体背景色，按当前明暗程度在浅色 / 深色之间插值。
+    pub(super) fn app_background(&self, cx: &App) -> Hsla {
+        theme_anim::mix_color(
+            rgb(APP_BG_LIGHT).into(),
+            rgb(APP_BG_DARK).into(),
+            self.theme_darkness(cx),
+        )
+    }
+
+    /// 某个主题模式对应的 App 主体背景色。
+    /// 用于主题切换光晕这类只关心目标颜色、不需要插值的地方。
+    pub(super) fn app_background_for(mode: ThemeMode) -> Hsla {
+        rgb(if mode.is_dark() {
+            APP_BG_DARK
+        } else {
+            APP_BG_LIGHT
+        })
+        .into()
+    }
+
+    /// 顶部标题栏背景色，按当前明暗程度在浅色 / 深色之间插值。
+    /// 底部传输状态条也复用这套颜色，保持窗口上下两条 chrome 一致。
+    pub(super) fn title_bar_background(&self, cx: &App) -> Hsla {
+        theme_anim::mix_color(
+            rgb(TITLE_BAR_BG_LIGHT).into(),
+            rgb(TITLE_BAR_BG_DARK).into(),
+            self.theme_darkness(cx),
         )
     }
 

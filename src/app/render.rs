@@ -149,7 +149,7 @@ impl RgFtpApp {
             .w_full()
             .flex_shrink_0()
             .pl(if is_macos { px(80.0) } else { px(12.0) })
-            .bg(colors.background)
+            .bg(self.title_bar_background(cx))
             .border_b_1()
             .border_color(colors.border)
             .child(drag_area)
@@ -693,7 +693,7 @@ impl RgFtpApp {
             .flex_shrink_0()
             .border_r_1()
             .border_color(colors.border)
-            .bg(colors.sidebar)
+            .bg(self.app_background(cx))
             .on_drag_move(
                 cx.listener(|this, _: &DragMoveEvent<SidebarDragItem>, _, cx| {
                     // 当指针离开所有拖放目标时清除指示器。
@@ -765,13 +765,11 @@ impl RgFtpApp {
     }
 
     pub(super) fn render_main(&self, cx: &mut Context<Self>) -> AnyElement {
-        let colors = cx.theme().colors;
-
         v_flex()
             .flex_1()
             .min_w_0()
             .h_full()
-            .bg(colors.background)
+            .bg(self.app_background(cx))
             .child(self.render_connection_bar(cx))
             .child(
                 h_flex()
@@ -797,7 +795,7 @@ impl RgFtpApp {
             .flex_shrink_0()
             .border_b_1()
             .border_color(colors.border)
-            .bg(colors.background);
+            .bg(self.app_background(cx));
 
         let connecting_name = self
             .connecting
@@ -901,7 +899,7 @@ impl RgFtpApp {
             .rounded_lg()
             .border_1()
             .border_color(colors.border)
-            .bg(colors.background)
+            .bg(self.app_background(cx))
             .overflow_hidden()
             .drag_over::<FileDrag>(|this, _, _, cx| {
                 this.bg(cx.theme().colors.primary.opacity(0.05))
@@ -1092,7 +1090,7 @@ impl RgFtpApp {
             .rounded_lg()
             .border_1()
             .border_color(colors.border)
-            .bg(colors.background)
+            .bg(self.app_background(cx))
             .overflow_hidden()
             .drag_over::<FileDrag>(move |this, _, _, cx| {
                 if connected {
@@ -1511,11 +1509,7 @@ impl RgFtpApp {
 
     pub(super) fn render_status_bar(&self, cx: &mut Context<Self>) -> AnyElement {
         let colors = cx.theme().colors;
-        let status_bg: Hsla = theme_anim::mix_color(
-            rgb(0xf8f8f8).into(),
-            rgb(0x2e2e2e).into(),
-            self.theme_darkness(cx),
-        );
+        let status_bg = self.title_bar_background(cx);
 
         let active_transfer = self.transfer.as_ref().filter(|transfer| {
             self.active_session.as_deref() == Some(transfer.session_id.as_str())

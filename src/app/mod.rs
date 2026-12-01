@@ -730,7 +730,7 @@ impl Render for RgFtpApp {
         div()
             .size_full()
             .relative()
-            .bg(colors.background)
+            .bg(self.app_background(cx))
             .text_color(colors.foreground)
             .child(
                 v_flex()
