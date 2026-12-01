@@ -46,10 +46,10 @@ cargo run
 
 验证结果：
 
-* 目录标签变成 `Medium Mandatory Level`
-* `target\debug\rgftp.exe` 不再带 Low 标签
-* `cargo build` 输出 `Finished dev profile`
-* `cargo run` 能正常启动 `rgftp.exe`
+- 目录标签变成 `Medium Mandatory Level`
+- `target\debug\rgftp.exe` 不再带 Low 标签
+- `cargo build` 输出 `Finished dev profile`
+- `cargo run` 能正常启动 `rgftp.exe`
 
 ### 建议收尾（可选，但推荐）
 
@@ -67,7 +67,7 @@ icacls D:\Code\rgftp /setintegritylevel "(OI)(CI)M" /t /c
 
 ### 备注
 
-* 排查时产生的临时文件/目录已清理，`target` 已重新构建。
-* `git status` 里的 `cargo run error.txt`（`AD` 状态）已从 index 恢复；`Cargo.lock` 的 `M` 只是 CRLF 换行提示，内容无差异。
-* 以后用 Codex 之类的沙箱工具跑在这个目录上，还会再被打上 Low 标签，症状会复现
+- 排查时产生的临时文件/目录已清理，`target` 已重新构建。
+- `git status` 里的 `cargo run error.txt`（`AD` 状态）已从 index 恢复；`Cargo.lock` 的 `M` 只是 CRLF 换行提示，内容无差异。
+- 以后用 Codex 之类的沙箱工具跑在这个目录上，还会再被打上 Low 标签，症状会复现
   （不止 Rust，其它需要写 `%TEMP%`/`%LOCALAPPDATA%` 的构建也会莫名失败）。

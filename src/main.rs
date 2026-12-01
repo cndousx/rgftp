@@ -20,7 +20,11 @@ fn main() {
             gpui_kit::init(cx);
 
             let mut options = WindowOptions {
-                window_bounds: Some(WindowBounds::centered(size(px(1280.0), px(820.0)), cx)),
+                window_bounds: Some(WindowBounds::centered(
+                    None,
+                    size(px(1280.0), px(820.0)),
+                    cx,
+                )),
                 window_min_size: Some(size(px(1280.0), px(820.0))),
                 ..TitleBar::window_options()
             };
