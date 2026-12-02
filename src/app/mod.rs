@@ -23,7 +23,7 @@ use crate::util::{
     join_remote, path_file_name, remote_parent,
 };
 use gpui_kit::assets::IconName;
-use gpui_kit::component::alert::{Alert, AlertVariant};
+use gpui_kit::component::notification::Notification;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::*;
@@ -32,6 +32,7 @@ use gpui_kit::component::scroll::{Scrollbar, ScrollbarMode};
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::theme::{Theme, ThemeColor, ThemeMode};
 use gpui_kit::component::tooltip::Tooltip;
+use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::{
     ActiveTheme, Disableable, Icon, InteractiveElementExt as _, Sizable, StyledExt, h_flex, v_flex,
 };
@@ -298,12 +299,6 @@ enum ToastKind {
     Error,
 }
 
-struct ToastItem {
-    id: u64,
-    message: SharedString,
-    kind: ToastKind,
-}
-
 enum ContextTarget {
     Group {
         id: String,
@@ -540,8 +535,7 @@ pub struct RgFtpApp {
     _search_subscriptions: Vec<Subscription>,
     /// 跟随系统主题时监听操作系统的深色 / 浅色切换。
     _appearance_subscription: Option<Subscription>,
-    toasts: Vec<ToastItem>,
-    next_toast_id: u64,
+    pending_toasts: Vec<Notification>,
     pending_upload_overwrite: std::collections::VecDeque<QueuedUpload>,
     pending_download_overwrite: std::collections::VecDeque<QueuedDownload>,
     sidebar_drop_target: Option<SidebarDropTarget>,
@@ -635,8 +629,7 @@ impl RgFtpApp {
             pending_path_jump: false,
             _search_subscriptions: Vec::new(),
             _appearance_subscription: None,
-            toasts: Vec::new(),
-            next_toast_id: 1,
+            pending_toasts: Vec::new(),
             pending_upload_overwrite: std::collections::VecDeque::new(),
             pending_download_overwrite: std::collections::VecDeque::new(),
             sidebar_drop_target: None,
@@ -722,14 +715,16 @@ impl RgFtpApp {
 
 impl Render for RgFtpApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if !self.pending_toasts.is_empty() {
+            let pending = std::mem::take(&mut self.pending_toasts);
+            for notification in pending {
+                window.push_notification(notification, cx);
+            }
+        }
+
         let colors = cx.theme().colors;
         let context_menu = self.render_context_menu(window, cx);
         let dialog = self.render_dialog(cx);
-        let toasts = if self.toasts.is_empty() {
-            None
-        } else {
-            Some(self.render_toasts(cx))
-        };
         let theme_reveal = self.render_theme_reveal();
 
         div()
@@ -757,7 +752,6 @@ impl Render for RgFtpApp {
             }))
             .when_some(context_menu, |this, menu| this.child(menu))
             .when_some(dialog, |this, dialog| this.child(dialog))
-            .when_some(toasts, |this, toasts| this.child(toasts))
             .when_some(theme_reveal, |this, reveal| this.child(reveal))
     }
 }

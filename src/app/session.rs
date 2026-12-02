@@ -333,65 +333,17 @@ impl RgFtpApp {
         message: impl Into<SharedString>,
         cx: &mut Context<Self>,
     ) {
-        let id = self.next_toast_id;
-        self.next_toast_id += 1;
-        self.toasts.push(ToastItem {
-            id,
-            message: message.into(),
-            kind,
-        });
-        if self.toasts.len() > 4 {
-            self.toasts.remove(0);
+        let message = message.into();
+        let notification = match kind {
+            ToastKind::Info => Notification::info(message),
+            ToastKind::Success => Notification::success(message),
+            ToastKind::Cancel => Notification::new().message(message).icon(IconName::CircleX),
+            ToastKind::Error => Notification::error(message).text_color(red()),
         }
+        .placement(Anchor::TopCenter);
 
-        // 错误通常带有原因，因此让它们在屏幕上停留足够久，以便阅读。
-        let duration = match kind {
-            ToastKind::Error => std::time::Duration::from_secs(6),
-            _ => std::time::Duration::from_secs(3),
-        };
-
-        cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(duration).await;
-            let _ = this.update(cx, |app, cx| {
-                app.toasts.retain(|toast| toast.id != id);
-                cx.notify();
-            });
-        })
-        .detach();
-
+        self.pending_toasts.push(notification);
         cx.notify();
-    }
-
-    pub(super) fn render_toasts(&self, cx: &mut Context<Self>) -> AnyElement {
-        let theme_colors = cx.theme().colors;
-
-        v_flex()
-            .id("toasts")
-            .absolute()
-            .top(px(TITLE_BAR_HEIGHT + 8.0))
-            .left_0()
-            .right_0()
-            .items_center()
-            .gap_2()
-            .children(self.toasts.iter().map(|toast| {
-                let id = format!("toast-{}", toast.id);
-                let message = toast.message.clone();
-                let alert = match toast.kind {
-                    ToastKind::Info => Alert::info(id, message),
-                    ToastKind::Success => Alert::success(id, message),
-                    ToastKind::Cancel => Alert::new(id, message)
-                        .with_variant(AlertVariant::Default)
-                        .icon(IconName::CircleX),
-                    ToastKind::Error => Alert::error(id, message),
-                };
-                alert
-                    .bg(theme_colors.background)
-                    .w_auto()
-                    .max_w(px(560.0))
-                    .shadow_lg()
-                    .into_any_element()
-            }))
-            .into_any_element()
     }
 
     /// `session_id` 是否有正在运行的传输或队列中等待的任务。

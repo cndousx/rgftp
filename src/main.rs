@@ -33,7 +33,8 @@ fn main() {
             }
 
             gpui_kit::open_window(options, cx, |window, cx| {
-                cx.new(|cx| RgFtpApp::new(window, cx))
+                let app = cx.new(|cx| RgFtpApp::new(window, cx));
+                cx.new(|cx| gpui_kit::component::Root::new(app, window, cx))
             })
             .expect("failed to open RGFTP window");
         });
