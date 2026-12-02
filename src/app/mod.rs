@@ -23,6 +23,7 @@ use crate::util::{
     join_remote, path_file_name, remote_parent,
 };
 use gpui_kit::assets::IconName;
+use gpui_kit::component::alert::{Alert, AlertVariant};
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::*;
@@ -291,6 +292,7 @@ impl TransferView {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ToastKind {
+    Info,
     Success,
     Cancel,
     Error,

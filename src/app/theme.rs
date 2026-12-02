@@ -115,9 +115,8 @@ impl RgFtpApp {
         self.settings.theme = next.preference();
         self.settings.save();
 
-        // 三个状态里有两个可能看起来一样，因此在右上角说明现在处于哪个主题。
         self.push_toast(
-            ToastKind::Success,
+            ToastKind::Info,
             format!("主题：已切换到{}主题", next.label()),
             cx,
         );

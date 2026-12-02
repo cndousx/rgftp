@@ -363,7 +363,7 @@ impl RgFtpApp {
     }
 
     pub(super) fn render_toasts(&self, cx: &mut Context<Self>) -> AnyElement {
-        let colors = cx.theme().colors;
+        let theme_colors = cx.theme().colors;
 
         v_flex()
             .id("toasts")
@@ -374,32 +374,21 @@ impl RgFtpApp {
             .items_center()
             .gap_2()
             .children(self.toasts.iter().map(|toast| {
-                // 成功 / 危险色是饱和的中间调填充，因此深色墨迹比主题中较浅的 `*_foreground` 可读性好得多。
-                // 取消 toast 仍保持柔和的搭配。
-                let dark_ink = hsla(0.0, 0.0, 0.06, 0.95);
-                let (bg, fg, icon) = match toast.kind {
-                    ToastKind::Success => (colors.success, dark_ink, IconName::CircleCheck),
-                    ToastKind::Cancel => (colors.muted, colors.foreground, IconName::CircleX),
-                    ToastKind::Error => (colors.danger, dark_ink, IconName::CircleAlert),
+                let id = format!("toast-{}", toast.id);
+                let message = toast.message.clone();
+                let alert = match toast.kind {
+                    ToastKind::Info => Alert::info(id, message),
+                    ToastKind::Success => Alert::success(id, message),
+                    ToastKind::Cancel => Alert::new(id, message)
+                        .with_variant(AlertVariant::Default)
+                        .icon(IconName::CircleX),
+                    ToastKind::Error => Alert::error(id, message),
                 };
-
-                h_flex()
-                    // 宽度由提示内容决定；仅对超长错误设置上限，避免撑出窗口。
+                alert
+                    .bg(theme_colors.background)
+                    .w_auto()
                     .max_w(px(560.0))
-                    .px_3()
-                    .py_2()
-                    .gap_2()
-                    .rounded_md()
-                    .bg(bg)
-                    .text_color(fg)
                     .shadow_lg()
-                    .child(Icon::new(icon).small().flex_shrink_0().text_color(fg))
-                    .child(
-                        div()
-                            .min_w_0()
-                            .text_sm()
-                            .child(toast.message.clone()),
-                    )
                     .into_any_element()
             }))
             .into_any_element()
