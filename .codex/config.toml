@@ -1,0 +1,3 @@
+# unelevated 模式不再使用独立的沙箱账户，而是直接使用你当前 Windows 用户的受限令牌来执行命令
+[windows]
+sandbox = "unelevated"
