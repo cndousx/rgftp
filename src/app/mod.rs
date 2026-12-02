@@ -43,7 +43,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock};
 use std::time::{Instant, UNIX_EPOCH};
 
-/// 自定义标题栏高度。提示 toast 等浮层的定位也依赖它。
+/// 自定义标题栏高度。提示通知等浮层的定位也依赖它。
 const TITLE_BAR_HEIGHT: f32 = 36.0;
 
 static APP_ICON_IMAGE: LazyLock<Arc<Image>> = LazyLock::new(|| {
@@ -292,7 +292,7 @@ impl TransferView {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum ToastKind {
+enum NotificationKind {
     Info,
     Success,
     Cancel,
@@ -535,7 +535,7 @@ pub struct RgFtpApp {
     _search_subscriptions: Vec<Subscription>,
     /// 跟随系统主题时监听操作系统的深色 / 浅色切换。
     _appearance_subscription: Option<Subscription>,
-    pending_toasts: Vec<Notification>,
+    pending_notifications: Vec<Notification>,
     pending_upload_overwrite: std::collections::VecDeque<QueuedUpload>,
     pending_download_overwrite: std::collections::VecDeque<QueuedDownload>,
     sidebar_drop_target: Option<SidebarDropTarget>,
@@ -629,7 +629,7 @@ impl RgFtpApp {
             pending_path_jump: false,
             _search_subscriptions: Vec::new(),
             _appearance_subscription: None,
-            pending_toasts: Vec::new(),
+            pending_notifications: Vec::new(),
             pending_upload_overwrite: std::collections::VecDeque::new(),
             pending_download_overwrite: std::collections::VecDeque::new(),
             sidebar_drop_target: None,
@@ -685,7 +685,7 @@ impl RgFtpApp {
         window.on_window_should_close(cx, move |_, cx| {
             let Ok(allowed) = weak_app.update(cx, |app, cx| {
                 if app.has_transfer_tasks() {
-                    app.push_toast(ToastKind::Error, "传输进行中，暂时无法关闭窗口", cx);
+                    app.push_notification(NotificationKind::Error, "传输进行中，暂时无法关闭窗口", cx);
                     false
                 } else {
                     true
@@ -715,8 +715,8 @@ impl RgFtpApp {
 
 impl Render for RgFtpApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if !self.pending_toasts.is_empty() {
-            let pending = std::mem::take(&mut self.pending_toasts);
+        if !self.pending_notifications.is_empty() {
+            let pending = std::mem::take(&mut self.pending_notifications);
             for notification in pending {
                 window.push_notification(notification, cx);
             }

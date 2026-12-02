@@ -32,7 +32,7 @@ impl RgFtpApp {
                     // 取消提示会停止此下载，而不是覆盖已存在的本地文件。
                     self.status = format!("已取消下载：{name}").into();
                     self.status_kind = StatusKind::Info;
-                    self.push_toast(ToastKind::Cancel, format!("下载已取消：{name}"), cx);
+                    self.push_notification(NotificationKind::Cancel, format!("下载已取消：{name}"), cx);
                     self.prompt_next_conflict(cx);
                     cx.notify();
                     return;
@@ -95,7 +95,7 @@ impl RgFtpApp {
             let message: SharedString = "请先创建一个分组，再新建连接".into();
             self.status = message.clone();
             self.status_kind = StatusKind::Error;
-            self.push_toast(ToastKind::Error, message, cx);
+            self.push_notification(NotificationKind::Error, message, cx);
             self.open_new_group(window, cx);
             return;
         };
@@ -784,7 +784,7 @@ impl RgFtpApp {
                             "这是最后一个分组，请先创建其他分组或删除其中的连接".into();
                         self.status = message.clone();
                         self.status_kind = StatusKind::Error;
-                        self.push_toast(ToastKind::Error, message, cx);
+                        self.push_notification(NotificationKind::Error, message, cx);
                         self.dialog = DialogState::None;
                         cx.notify();
                         return;

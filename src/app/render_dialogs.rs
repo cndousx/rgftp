@@ -84,7 +84,7 @@ impl RgFtpApp {
                                         "这是最后一个分组，请先创建其他分组或删除其中的连接".into();
                                     this.status = message.clone();
                                     this.status_kind = StatusKind::Error;
-                                    this.push_toast(ToastKind::Error, message, cx);
+                                    this.push_notification(NotificationKind::Error, message, cx);
                                 }
                                 (false, _) => {
                                     this.open_confirm(

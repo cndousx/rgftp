@@ -121,7 +121,7 @@ impl RgFtpApp {
             return;
         }
         let Some(session_id) = self.active_session.clone() else {
-            self.push_toast(ToastKind::Error, "请先连接服务器", cx);
+            self.push_notification(NotificationKind::Error, "请先连接服务器", cx);
             return;
         };
         let Some(session) = self.sessions.get_mut(&session_id) else {

@@ -62,8 +62,8 @@ impl RgFtpApp {
                 } else {
                     self.status = format!("连接 {profile_name} 失败：{error}").into();
                     self.status_kind = StatusKind::Error;
-                    self.push_toast(
-                        ToastKind::Error,
+                    self.push_notification(
+                        NotificationKind::Error,
                         format!("连接 {profile_name} 失败：{error}"),
                         cx,
                     );
@@ -121,7 +121,7 @@ impl RgFtpApp {
                     let message = format!("已跳转到 {name} 文件所在目录");
                     self.status = message.clone().into();
                     self.status_kind = StatusKind::Info;
-                    self.push_toast(ToastKind::Success, message, cx);
+                    self.push_notification(NotificationKind::Success, message, cx);
                 }
                 Self::refresh_scrollbar_layout(cx);
             }
@@ -174,7 +174,7 @@ impl RgFtpApp {
                         self.status_kind = StatusKind::Error;
                         self.disconnected_notices
                             .insert(session_id.clone(), message.clone().into());
-                        self.push_toast(ToastKind::Error, summary, cx);
+                        self.push_notification(NotificationKind::Error, summary, cx);
                     }
                 } else if was_active {
                     self.status = message.into();
@@ -248,26 +248,26 @@ impl RgFtpApp {
                 }
 
                 if cancelled {
-                    self.push_toast(
-                        ToastKind::Cancel,
+                    self.push_notification(
+                        NotificationKind::Cancel,
                         format!("{}已取消：{}", direction.label(), name),
                         cx,
                     );
                 } else if !ok {
-                    self.push_toast(
-                        ToastKind::Error,
+                    self.push_notification(
+                        NotificationKind::Error,
                         format!("{}失败：{}", direction.label(), message),
                         cx,
                     );
                 } else {
-                    self.push_toast(
-                        ToastKind::Success,
+                    self.push_notification(
+                        NotificationKind::Success,
                         format!("{}成功：{}", direction.label(), name),
                         cx,
                     );
                 }
 
-                // 每个结果都会通过 toast 报告，因此传输完成后进度行会立即消失。
+                // 每个结果都会通过通知报告，因此传输完成后进度行会立即消失。
                 // 刷新两个面板，让部分完成或已完成的传输立刻显示出来，同时重新应用当前的搜索查询和隐藏文件设置。
                 self.transfer = None;
                 let local_path = self.local.path.clone();
@@ -327,22 +327,24 @@ impl RgFtpApp {
     }
 
     /// 在标题栏下方居中显示一个会自动消失的通知。
-    pub(super) fn push_toast(
+    pub(super) fn push_notification(
         &mut self,
-        kind: ToastKind,
+        kind: NotificationKind,
         message: impl Into<SharedString>,
         cx: &mut Context<Self>,
     ) {
         let message = message.into();
         let notification = match kind {
-            ToastKind::Info => Notification::info(message),
-            ToastKind::Success => Notification::success(message),
-            ToastKind::Cancel => Notification::new().message(message).icon(IconName::CircleX),
-            ToastKind::Error => Notification::error(message).text_color(red()),
+            NotificationKind::Info => Notification::info(message),
+            NotificationKind::Success => Notification::success(message),
+            NotificationKind::Cancel => {
+                Notification::new().message(message).icon(IconName::CircleX)
+            }
+            NotificationKind::Error => Notification::error(message),
         }
         .placement(Anchor::TopCenter);
 
-        self.pending_toasts.push(notification);
+        self.pending_notifications.push(notification);
         cx.notify();
     }
 

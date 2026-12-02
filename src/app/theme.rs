@@ -52,7 +52,7 @@ impl ThemeChoice {
         }
     }
 
-    /// 状态的名字，用于 toast 和按钮提示。
+    /// 状态的名字，用于通知和按钮提示。
     pub(super) fn label(self) -> &'static str {
         match self {
             Self::Light => "浅色",
@@ -115,8 +115,8 @@ impl RgFtpApp {
         self.settings.theme = next.preference();
         self.settings.save();
 
-        self.push_toast(
-            ToastKind::Info,
+        self.push_notification(
+            NotificationKind::Info,
             format!("主题：已切换到{}主题", next.label()),
             cx,
         );

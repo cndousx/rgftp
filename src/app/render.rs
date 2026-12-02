@@ -61,8 +61,8 @@ impl RgFtpApp {
                                         window.remove_window();
                                     } else {
                                         let _ = close_view.update(cx, |app, cx| {
-                                            app.push_toast(
-                                                ToastKind::Error,
+                                            app.push_notification(
+                                                NotificationKind::Error,
                                                 "传输进行中，暂时无法关闭窗口",
                                                 cx,
                                             );

@@ -125,8 +125,8 @@ impl RgFtpApp {
         let name = queued.request.name().to_string();
         self.status = format!("已取消排队{}：{name}", direction.label()).into();
         self.status_kind = StatusKind::Info;
-        self.push_toast(
-            ToastKind::Cancel,
+        self.push_notification(
+            NotificationKind::Cancel,
             format!("{}已取消：{name}", direction.label()),
             cx,
         );
@@ -198,7 +198,7 @@ impl RgFtpApp {
         else {
             self.status = "请先连接服务器再上传文件".into();
             self.status_kind = StatusKind::Error;
-            self.push_toast(ToastKind::Error, "请先连接服务器再上传文件", cx);
+            self.push_notification(NotificationKind::Error, "请先连接服务器再上传文件", cx);
             cx.notify();
             return;
         };
@@ -217,7 +217,7 @@ impl RgFtpApp {
         else {
             self.status = "请先连接服务器再上传文件".into();
             self.status_kind = StatusKind::Error;
-            self.push_toast(ToastKind::Error, "请先连接服务器再上传文件", cx);
+            self.push_notification(NotificationKind::Error, "请先连接服务器再上传文件", cx);
             cx.notify();
             return;
         };
