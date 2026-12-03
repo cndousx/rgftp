@@ -1,6 +1,6 @@
 [package]
 name = "rgftp"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 description = "A small SFTP desktop client built with gpui-kit"
 license = "Apache-2.0"
@@ -10,7 +10,7 @@ winresource = { version = "0.1", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
 raw-window-handle = "0.6"
-windows = { version = "0.62", features = [
+windows = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_System_Com",
     "Win32_System_Diagnostics_Debug",
@@ -22,7 +22,7 @@ windows = { version = "0.62", features = [
 async-channel = "2.5"
 chrono = "0.4"
 dirs = "7"
-gpui-kit = "0.11.0"
+gpui-kit = "0.12.0"
 russh = { version = "0.65", default-features = false, features = [
     "flate2",
     "ring",
