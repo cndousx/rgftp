@@ -23,16 +23,16 @@ use crate::util::{
     join_remote, path_file_name, remote_parent,
 };
 use gpui_kit::assets::IconName;
-use gpui_kit::component::notification::Notification;
+use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::*;
+use gpui_kit::component::notification::Notification;
 use gpui_kit::component::progress::Progress;
 use gpui_kit::component::scroll::{Scrollbar, ScrollbarMode};
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::theme::{Theme, ThemeColor, ThemeMode};
 use gpui_kit::component::tooltip::Tooltip;
-use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::{
     ActiveTheme, Disableable, Icon, InteractiveElementExt as _, Sizable, StyledExt, h_flex, v_flex,
 };
@@ -296,6 +296,7 @@ enum NotificationKind {
     Info,
     Success,
     Cancel,
+    Warning,
     Error,
 }
 
@@ -685,7 +686,11 @@ impl RgFtpApp {
         window.on_window_should_close(cx, move |_, cx| {
             let Ok(allowed) = weak_app.update(cx, |app, cx| {
                 if app.has_transfer_tasks() {
-                    app.push_notification(NotificationKind::Error, "传输进行中，暂时无法关闭窗口", cx);
+                    app.push_notification(
+                        NotificationKind::Error,
+                        "传输进行中，暂时无法关闭窗口",
+                        cx,
+                    );
                     false
                 } else {
                     true

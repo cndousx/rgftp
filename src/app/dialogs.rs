@@ -32,7 +32,11 @@ impl RgFtpApp {
                     // 取消提示会停止此下载，而不是覆盖已存在的本地文件。
                     self.status = format!("已取消下载：{name}").into();
                     self.status_kind = StatusKind::Info;
-                    self.push_notification(NotificationKind::Cancel, format!("下载已取消：{name}"), cx);
+                    self.push_notification(
+                        NotificationKind::Cancel,
+                        format!("下载已取消：{name}"),
+                        cx,
+                    );
                     self.prompt_next_conflict(cx);
                     cx.notify();
                     return;
@@ -712,7 +716,12 @@ impl RgFtpApp {
                 self.dialog = DialogState::None;
                 match result {
                     Ok(()) => {
-                        self.status = format!("已删除 {name}").into();
+                        self.push_notification(
+                            NotificationKind::Success,
+                            format!("已删除本地文件：{name}"),
+                            cx,
+                        );
+                        self.status = format!("已删除本地文件：{name}").into();
                         self.status_kind = StatusKind::Success;
                         let dir = self.local.path.clone();
                         self.load_local_dir(dir, cx);

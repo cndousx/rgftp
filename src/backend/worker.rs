@@ -490,8 +490,12 @@ impl SftpWorker {
                                 let message = match clients.get(&session_id) {
                                     Some(active) => {
                                         match delete_remote_path(&active.sftp, &path).await {
-                                            Ok(()) => ("已删除".to_string(), true),
-                                            Err(error) => (format!("删除失败：{error}"), false),
+                                            Ok(()) => {
+                                                (format!("已删除远程服务器文件：{path}"), true)
+                                            }
+                                            Err(error) => {
+                                                (format!("删除失败：{path} {error}"), false)
+                                            }
                                         }
                                     }
                                     None => ("尚未连接服务器".to_string(), false),

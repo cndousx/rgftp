@@ -287,6 +287,15 @@ impl RgFtpApp {
                 ok,
                 message,
             } => {
+                self.push_notification(
+                    if ok {
+                        NotificationKind::Success
+                    } else {
+                        NotificationKind::Error
+                    },
+                    message.clone(),
+                    cx,
+                );
                 self.status = message.into();
                 self.status_kind = if ok {
                     StatusKind::Success
@@ -340,6 +349,7 @@ impl RgFtpApp {
             NotificationKind::Cancel => {
                 Notification::new().message(message).icon(IconName::CircleX)
             }
+            NotificationKind::Warning => Notification::warning(message),
             NotificationKind::Error => Notification::error(message),
         }
         .placement(Anchor::TopCenter);
@@ -477,7 +487,7 @@ impl RgFtpApp {
         }
         self.connecting.remove(session_id);
         self.disconnecting.insert(session_id.to_string());
-        let name = self
+        let name: String = self
             .sessions
             .get(session_id)
             .map(|session| session.info.name.clone())
@@ -487,6 +497,7 @@ impl RgFtpApp {
         });
         self.status = format!("正在断开 {name}...").into();
         self.status_kind = StatusKind::Info;
+        self.push_notification(NotificationKind::Warning, format!("[{name}]连接已断开"), cx);
         cx.notify();
     }
 
