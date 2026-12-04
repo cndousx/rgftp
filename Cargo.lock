@@ -6388,7 +6388,7 @@ dependencies = [
 
 [[package]]
 name = "rgftp"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "async-channel",
  "chrono",
@@ -6400,6 +6400,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+ "uuid",
  "windows 0.101.0",
  "winresource",
 ]

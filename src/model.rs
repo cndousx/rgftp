@@ -1,18 +1,11 @@
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
+use uuid::Uuid;
 
-static ID_COUNTER: AtomicU64 = AtomicU64::new(1);
-
-/// 生成一个足够唯一且可排序的 id，同时不引入 UUID 依赖。
+/// 采用UUID生成唯一id
 pub fn new_id(prefix: &str) -> String {
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or_default();
-    let counter = ID_COUNTER.fetch_add(1, Ordering::Relaxed);
-    format!("{prefix}-{nanos:x}-{counter:x}")
+    let uuid = Uuid::now_v7();
+    format!("{prefix}-{uuid}")
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
