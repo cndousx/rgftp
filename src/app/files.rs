@@ -56,6 +56,7 @@ impl RgFtpApp {
 
     pub(super) fn refresh_local(&mut self, cx: &mut Context<Self>) {
         let path = self.local.path.clone();
+        self.push_notification(NotificationKind::Info, "列表已刷新", cx);
         self.load_local_dir(path, cx);
     }
 
@@ -83,6 +84,7 @@ impl RgFtpApp {
             session_id: session_id.to_string(),
             path,
         });
+        self.push_notification(NotificationKind::Info, "列表已刷新", cx);
         cx.notify();
     }
 
