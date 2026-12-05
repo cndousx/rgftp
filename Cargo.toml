@@ -1,6 +1,6 @@
 [package]
 name = "rgftp"
-version = "1.0.3"
+version = "1.0.4"
 edition = "2024"
 description = "A small SFTP desktop client built with gpui-kit"
 license = "Apache-2.0"
